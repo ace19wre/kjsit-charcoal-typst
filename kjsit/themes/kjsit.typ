@@ -1,5 +1,3 @@
-// One module per variation; import the one you want with `kjsit.<name>: *`.
+// The theme module; import it with `kjsit.charcoal: *`.
 
-#import "edge.typ"
-#import "crimson.typ"
 #import "charcoal.typ"

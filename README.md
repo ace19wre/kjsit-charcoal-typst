@@ -1,27 +1,37 @@
-# KJSIT Touying themes
+# KJSIT Touying theme: Charcoal
 
-Three presentation themes for K J Somaiya Institute of Technology, built on
+A presentation theme for K J Somaiya Institute of Technology, built on
 [Touying 0.8.0](https://typst.app/universe/package/touying/) (needs Typst 0.15+).
-All three share one brand module, so colours, type and components stay consistent.
-The source of every slide in the demo decks is the same; only the theme import changes.
+Colours, type and the Edge graphic device follow the
+[Somaiya Brand Centre](https://brand.somaiya.edu.in/en/design-centre).
 
-| Theme | Look | Good for | Modelled on |
-|---|---|---|---|
-| `edge` | White canvas framed by "The Edge" red bars, red panel on the cover | Project reviews, formal talks | Somaiya Brand Centre |
-| `crimson` | Progress bar, red titles, three-colour footer band | Lectures, long decks | Touying University |
-| `charcoal` | Dark Gray canvas, white text; progress line along the top, red tick before titles, Edge bottom bar with the page number in a red block; section slides with a red rail down the right edge (Edge example 3), the outlined section number on the left, and a title that shrinks to fit with the progress line under it; cover with a faint seal at the right and a small Edge L in the corner; an agenda slide and an end slide with "KJSIT" in outline (after touying-au-community), both with the Edge bottom bar | Auditoriums, washed-out projectors | touying-au-community + Edge + Crimson |
+Charcoal is a dark theme: a Dark Gray canvas, white text and red used for The
+Edge. It works well in auditoriums and on projectors that wash out light slides.
 
-Previews: `previews/sheet-<theme>.png` (all slides on one sheet) and `previews/<theme>.pdf`.
+| Slide | Look |
+|---|---|
+| Title | Logos on top, title on the left with a short Edge rule, a faint seal at the right, and the small Edge L in the bottom-left corner |
+| Agenda | Every section, the current one bright; "KJSIT" in outline top-right; Edge bottom bar and page block |
+| Section | Red rail and step down the right (Edge example 3), the outlined section number on the left, and a title that shrinks to fit, with the progress line under it |
+| Content | Progress line along the top, red tick before the title, section name top-right, Edge bottom bar with the page number in a red block |
+| End | Logo and message over a page-wide outlined "KJSIT", with a thick Edge bottom bar |
+
+The title, agenda and end slides take their layout from
+[touying-au-community](https://typst.app/universe/package/touying-au-community),
+and the progress line from Touying's University theme.
+
+Previews: `previews/charcoal.pdf` and `previews/sheet-charcoal.png` (all slides on
+one sheet).
 
 ## Quick start
 
-Copy the `kjsit/` folder next to your `.typ` file, then:
+Copy the `kjsit/` and `assets/` folders next to your `.typ` file, then:
 
 ```typst
 #import "kjsit/lib.typ": *
-#import kjsit.edge: *        // or crimson, charcoal
+#import kjsit.charcoal: *
 
-#show: edge-theme.with(      // crimson-theme, charcoal-theme
+#show: charcoal-theme.with(
   config-info(
     title: [Plant Disease Detection from Leaf Images],
     subtitle: [Final year project review],
@@ -29,12 +39,15 @@ Copy the `kjsit/` folder next to your `.typ` file, then:
     department: [Department of Computer Engineering],
     date: datetime.today(),
     logo: image("assets/kjsit-print.svg"),     // see "Logos" below
+    logo-light: image("assets/kjsit-print-white.svg"),
     trust-logo: image("assets/Trust.svg"),
-    seal: image("assets/favicon.svg"),
+    seal-light: image("assets/favicon-white.svg"),
+    cover-seal: image("assets/favicon-ghost.svg"),
   ),
 )
 
 #title-slide(extra: [Guide: Prof. A. B. Name])
+#agenda-slide()
 
 = Introduction        // section: gets a section slide
 == Why this matters   // slide title
@@ -46,55 +59,51 @@ Copy the `kjsit/` folder next to your `.typ` file, then:
 #ending-slide[Contact: name\@somaiya.edu]
 ```
 
-Compile with `typst compile deck.typ` or `typst watch deck.typ`.
+Compile with `typst compile deck.typ` or `typst watch deck.typ`. The full demo is
+`demo-charcoal.typ`; its slides live in `demo-content.typ`.
 
-Every theme provides `title-slide`, `slide`, `new-section-slide` (automatic on `=`),
-`focus-slide` and `ending-slide`. `crimson` also has `matrix-slide`; `charcoal` has
-`agenda-slide()`, which lists every section with the current one highlighted.
+Slides: `title-slide`, `agenda-slide`, `slide`, `new-section-slide` (automatic on
+`=`), `focus-slide` and `ending-slide`.
 
 ### Extra info keys
 
-All themes read `department`, `institution` (defaults to the institute name)
-and `short-title` (for footers).
+`department`, `institution` (defaults to the institute name) and `short-title`
+(for the footer).
 
 ### Handy options
 
 ```typst
-#show: crimson-theme.with(progress-bar: false, config-info(..))
-#show: edge-theme.with(aspect-ratio: "4-3", config-info(..))
-#show: edge-theme.with(config-common(handout: true), config-info(..))  // one page per slide, for printing
+#show: charcoal-theme.with(aspect-ratio: "4-3", config-info(..))
+#show: charcoal-theme.with(config-common(handout: true), config-info(..))  // one page per slide, for printing
 ```
 
 ## Logos
 
-The official artwork is in `assets/`. The themes only place it; they never
-recolour or redraw it. Pass it through `config-info`. Every slot is optional:
+The official artwork is in `assets/`. The theme only places it; it never
+recolours or redraws it. Pass it through `config-info`. Every slot is optional:
 
 | Key | File | Where it appears |
 |---|---|---|
-| `logo` | `kjsit-print.svg` (Somaiya Vidyavihar + KJSIT lockup) | Cover slides top-left; footers or headers of content slides |
-| `trust-logo` | `Trust.svg` (Somaiya Trust) | Cover slides top-right |
-| `seal` | `favicon.svg` (seal only) | Not used by the current themes; available as `seal-of(self)` for your own layouts |
-| `seal-light` | `favicon-white.svg` (white seal) | `charcoal` footer: the full logo is unreadable at footer size |
-| `logo-light` | `kjsit-print-white.svg` (the brand's all-white "reverse identity") | Dark backgrounds (`charcoal`) |
-| `cover-seal` | `favicon-ghost.svg` (white seal at 7% opacity) | `charcoal` title slide, large at the right |
+| `logo-light` | `kjsit-print-white.svg` (the brand's all-white "reverse identity") | Title slide top-left, end slide |
+| `logo` | `kjsit-print.svg` (Somaiya Vidyavihar + KJSIT lockup) | Used on a white patch when `logo-light` is missing |
+| `trust-logo` | `Trust.svg` (Somaiya Trust) | Title slide top-right |
+| `seal-light` | `favicon-white.svg` (white seal) | Footers: the full logo is unreadable at footer size |
+| `cover-seal` | `favicon-ghost.svg` (white seal at 7% opacity) | Title slide, large at the right |
+| `seal` | `favicon.svg` (seal only) | Not used by the theme; available as `seal-of(self)` for your own layouts |
 
 `kjsit-print-white.svg` and `favicon-white.svg` are copies of the originals with
-every fill set to white. That matches the reverse identity the
-[Brand Centre](https://brand.somaiya.edu.in/en/design-centre) shows on black and
-on Power Red. Without `logo-light`, dark backgrounds show `logo` on a white
-patch. Without `logo`, the themes print a plain text label, "K J Somaiya /
-Institute of Technology", instead.
+every fill set to white, which matches the reverse identity the Brand Centre
+shows on black and on Power Red. Without `logo` or `logo-light`, the theme
+prints a plain text label, "K J Somaiya / Institute of Technology", instead.
 
 `favicon-ghost.svg` is the white seal made faint so it can sit behind the
 title. The brand guidelines ask that the logo isn't altered or given effects,
 so get it approved before using it in an official deck. Leave `cover-seal` out
 and the title slide simply has no seal.
 
-The themes follow the brand placement rules: identity top-left or bottom-left,
-always on white or solid colour, never on a gradient.
+The identity always sits top-left or bottom-left, on a solid colour.
 
-## Brand components (all themes)
+## Brand components
 
 From `kjsit/brand.typ`, available after `#import "kjsit/lib.typ": *`:
 
@@ -102,9 +111,9 @@ From `kjsit/brand.typ`, available after `#import "kjsit/lib.typ": *`:
   `red-tint`, `gray-tint`.
 - `chart-colors`: the secondary palette in order. The brand allows it **only**
   for graphs and infographics.
-- `callout(title: [Note])[..]`: a boxed note that adapts to dark themes.
-- `edge-bar(length: 40%, thickness: 6pt, tip: 20%)`, `edge-pill()`, `edge-tick()`:
-  The Edge pieces, for your own layouts.
+- `callout(title: [Note])[..]`: a boxed note.
+- `edge-bar(length: 40%, thickness: 6pt, tip: 20%)` and `edge-tick()`: The Edge
+  pieces, for your own layouts.
 - Fonts: `heading-font` (Marcellus), `body-font` (Fira Sans). Both are free on
   Google Fonts; install them or Typst falls back to Libertinus Serif / Segoe UI.
 
@@ -112,10 +121,11 @@ From `kjsit/brand.typ`, available after `#import "kjsit/lib.typ": *`:
 
 ```
 kjsit/
-  lib.typ            entry point (re-exports Touying + brand + themes)
-  brand.typ          palette, fonts, Edge pieces, shared styling
-  themes/            one file per theme
-demo-<theme>.typ     demo deck per theme
-demo-content.typ     the shared demo slides
-previews/            rendered demos
+  lib.typ              entry point (re-exports Touying + brand + theme)
+  brand.typ            palette, fonts, Edge pieces, shared styling
+  themes/charcoal.typ  the theme
+assets/                official logos and their white and faint copies
+demo-charcoal.typ      demo deck
+demo-content.typ       the demo slides
+previews/              rendered demo
 ```
