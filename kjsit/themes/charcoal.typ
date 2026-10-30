@@ -30,6 +30,22 @@
   stroke: 1.2pt + paper.transparentize(84%),
 )[KJSIT]
 
+// The slide number in a red block at the bottom-right corner. Place it from
+// a footer, not the background: the background is laid out before the slide
+// counter steps, so it would show the previous slide's number.
+#let _page-block = place(bottom + right, block(
+  width: 58pt,
+  height: 36pt,
+  fill: power-red,
+  std.align(center + horizon, text(
+    font: body-font,
+    size: 11pt,
+    fill: paper,
+    weight: "medium",
+    slide-count,
+  )),
+))
+
 #let slide(
   title: auto,
   config: (:),
@@ -44,6 +60,8 @@
 
   // Edge-style title row: a red tick, the title, the section name on the right.
   let header(self) = {
+    // The progress line, in the header for the same reason as `_page-block`.
+    place(top, block(width: 100%, _progress()))
     set std.align(bottom)
     pad(x: 52pt, bottom: 18pt, grid(
       columns: (auto, 1fr, auto),
@@ -70,25 +88,10 @@
       seal-light-on-dark(self, height: 24pt, size: 10pt),
       short-title-of(self),
     ))
+    _page-block
   }
-  // The progress line along the top; The Edge along the bottom, with the
-  // slide number in a red block.
-  let background = {
-    place(top, block(width: 100%, _progress()))
-    place(bottom + left, edge-bar(length: 100%, thickness: 6pt, tip: 9%))
-    place(bottom + right, block(
-      width: 58pt,
-      height: 36pt,
-      fill: power-red,
-      std.align(center + horizon, text(
-        font: body-font,
-        size: 11pt,
-        fill: paper,
-        weight: "medium",
-        slide-count,
-      )),
-    ))
-  }
+  // The Edge along the bottom.
+  let background = place(bottom + left, edge-bar(length: 100%, thickness: 6pt, tip: 9%))
   let self = utils.merge-dicts(self, config-page(
     header: header,
     footer: footer,
@@ -109,7 +112,8 @@
   )
 })
 
-/// Title slide. A faint seal sits at the right when `config-info` has
+/// Title slide, with the small L of Edge example 2 in the bottom-left corner.
+/// A faint seal sits at the right when `config-info` has
 /// `cover-seal: image(..)` (the demo uses `assets/favicon-ghost.svg`).
 #let title-slide(config: (:), extra: none, ..args) = touying-slide-wrapper(
   self => {
@@ -122,11 +126,15 @@
         margin: (x: 60pt, top: 48pt, bottom: 40pt),
         header: none,
         footer: none,
-        background: if seal != none {
-          place(right + horizon, dx: -48pt, {
-            set image(height: 440pt)
-            seal
-          })
+        background: {
+          if seal != none {
+            place(right + horizon, dx: -48pt, {
+              set image(height: 440pt)
+              seal
+            })
+          }
+          place(bottom + left, rect(width: 22pt, height: 72pt, fill: power-red))
+          place(bottom + left, edge-bar(length: 150pt, thickness: 10pt, tip: 24pt, tip-first: false))
         },
       ),
     )
@@ -268,7 +276,7 @@
 })
 
 /// End slide: the logo and message centred over "KJSIT" in outline, scaled
-/// to fill the page width.
+/// to fill the page width, with a thick Edge bar along the bottom.
 #let ending-slide(config: (:), title: [Thank you], body) = touying-slide-wrapper(
   self => {
     self = utils.merge-dicts(
@@ -282,11 +290,14 @@
         // 92% of the page width, since the T's serif reaches past its advance
         // width. The box spans only the capitals, so they centre on the page
         // and the J's tail hangs below.
-        background: place(center + horizon, context {
-          let edges = (top-edge: "cap-height", bottom-edge: "baseline")
-          let width = measure(_outline-name(100pt, ..edges)).width
-          _outline-name(100pt * (page.width * 92% / width), ..edges)
-        }),
+        background: {
+          place(center + horizon, context {
+            let edges = (top-edge: "cap-height", bottom-edge: "baseline")
+            let width = measure(_outline-name(100pt, ..edges)).width
+            _outline-name(100pt * (page.width * 92% / width), ..edges)
+          })
+          place(bottom + left, edge-bar(length: 100%, thickness: 10pt, tip: 18%))
+        },
       ),
     )
     let content = std.align(center + horizon, {
@@ -311,7 +322,8 @@
 
 /// Agenda: every section, the current one (or the first, before any section)
 /// bright and the rest faded. "KJSIT" sits in the top-right corner, in the
-/// 40% of the width the list never uses.
+/// 40% of the width the list never uses. The bottom bar and page block match
+/// the content slides.
 #let agenda-slide(config: (:), title: [Agenda]) = touying-slide-wrapper(self => {
   self = utils.merge-dicts(
     self,
@@ -319,13 +331,14 @@
     config-page(
       margin: (x: 60pt, top: 48pt, bottom: 64pt),
       header: none,
-      footer: pad(x: 60pt, bottom: 18pt, std.align(horizon, grid(
-        columns: (auto, 1fr, auto),
-        align: horizon,
-        seal-light-on-dark(self, height: 22pt, size: 10pt),
-        [],
-        text(size: 10pt, fill: soft, slide-count),
-      ))),
+      footer: {
+        pad(left: 60pt, right: 84pt, bottom: 12pt, std.align(
+          horizon,
+          seal-light-on-dark(self, height: 22pt, size: 10pt),
+        ))
+        _page-block
+      },
+      background: place(bottom + left, edge-bar(length: 100%, thickness: 6pt, tip: 9%)),
     ),
   )
   let list = context {
