@@ -41,9 +41,10 @@
 )
 
 #let _pal(self) = _palettes.at(self.store.variant)
-#let _dark(self) = self.store.variant == "dark"
+#let _is-dark(self) = self.store.variant == "dark"
 
-// Deck progress line, after Crimson: the accent over a faint track.
+// Deck progress line, after Touying's University theme: the accent over a
+// faint track.
 #let _progress(pal, height: 4pt) = components.progress-bar(
   height: height,
   pal.accent,
@@ -63,7 +64,7 @@
 )[KJSIT]
 
 // The seal for footers: white on dark, colour on light.
-#let _footer-seal(self, height) = if _dark(self) {
+#let _footer-seal(self, height) = if _is-dark(self) {
   seal-light-on-dark(self, height: height, size: 10pt)
 } else if self.info.at("seal", default: none) != none {
   seal-of(self, height: height)
@@ -177,7 +178,7 @@
 #let title-slide(config: (:), extra: none, ..args) = touying-slide-wrapper(
   self => {
     let pal = _pal(self)
-    let seal = self.info.at(if _dark(self) { "cover-seal" } else { "cover-seal-dark" }, default: none)
+    let seal = self.info.at(if _is-dark(self) { "cover-seal" } else { "cover-seal-dark" }, default: none)
     self = utils.merge-dicts(
       self,
       config,
@@ -202,7 +203,7 @@
     let body = grid(
       rows: (auto, 1fr),
       // Identity top left, Trust mark top right.
-      cover-logos(self, height: 42pt, dark: _dark(self)),
+      cover-logos(self, height: 42pt, dark: _is-dark(self)),
       std.align(horizon, block(width: 64%, {
         text(font: heading-font, size: 40pt, fill: pal.ink, info.title)
         if info.subtitle != none {
@@ -279,8 +280,8 @@
 
 // Section slides follow the Brand Centre's Edge example 3: a rail down the
 // right edge with a step at the top. The outlined number sits in its own left
-// column and the title, with Crimson's progress line, beside it, so the two
-// never overlap.
+// column and the title, with the progress line, beside it, so the two never
+// overlap.
 #let new-section-slide(config: (:), level: 1, numbered: false, body) = touying-slide-wrapper(
   self => {
     let pal = _pal(self)

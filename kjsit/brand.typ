@@ -1,8 +1,8 @@
-// KJSIT brand primitives shared by every theme variation.
+// KJSIT brand primitives used by the Charcoal theme.
 //
 // Colours, fonts and "The Edge" graphic device follow the Somaiya Brand Centre
 // (https://brand.somaiya.edu.in/en/design-centre). Keep the official logo
-// artwork untouched: themes only ever place it, never redraw it.
+// artwork untouched: the theme only ever places it, never redraws it.
 
 #import "@preview/touying:0.8.0": *
 
@@ -91,14 +91,6 @@
     ))
   }
 }
-
-/// The rounded "pill" tab from the Edge box examples.
-#let edge-pill(width: 2.2em, height: .7em, fill: power-red) = box(
-  width: width,
-  height: height,
-  radius: height / 2,
-  fill: fill,
-)
 
 /// A small Edge marker placed before headings, like the Brand Centre's own
 /// section titles.
@@ -196,19 +188,13 @@
 }
 
 // ---------------------------------------------------------------------------
-// Helpers shared by the themes
+// Helpers
 // ---------------------------------------------------------------------------
 
 /// Normalise `info.author` / `info.authors` into an array.
 #let authors-of(info) = {
   let a = info.at("authors", default: info.at("author", default: none))
   if a == none { () } else if type(a) == array { a } else { (a,) }
-}
-
-/// Authors compressed for a footer cell: "A", "A & B" or "A et al.".
-#let authors-short(info) = {
-  let a = authors-of(info)
-  if a.len() <= 2 { a.join([ & ]) } else { [#a.first() et al.] }
 }
 
 /// Short title for footers.
@@ -254,7 +240,7 @@
 // Set by `brand-init` so shared components can adapt to a dark canvas.
 #let _dark = state("kjsit-dark", false)
 
-/// Typography and element styling every variation shares.
+/// Typography and element styling shared by both variants.
 ///
 /// - dark (bool): styles for a dark canvas.
 #let brand-init(self: none, dark: false, size: 21pt, body) = {
@@ -309,9 +295,9 @@
   body
 }
 
-/// A titled callout box in the brand colours, usable in any variation:
-/// `#callout(title: [Definition])[...]`. Colours adapt to dark themes unless
-/// given.
+/// A titled callout box in the brand colours:
+/// `#callout(title: [Definition])[...]`. Colours adapt to the dark variant
+/// unless given.
 #let callout(
   title: none,
   fill: auto,

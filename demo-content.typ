@@ -1,5 +1,5 @@
-// Shared body for the demo decks: every theme renders the same slides so the
-// variations can be compared side by side.
+// Shared body for the demo decks: the dark and light demos render the same
+// slides, so the two variants can be compared side by side.
 
 #import "kjsit/brand.typ": *
 
@@ -7,7 +7,7 @@
 
 == Why this template
 
-- One source file, several KJSIT looks: change a single import to switch
+- One source file, two KJSIT looks: set `variant` to switch dark and light
 - Brand palette and type from the Somaiya Brand Centre
   - Power Red, Vitality Red, Cool Gray and Dark Gray
   - Marcellus headings, Fira Sans body
@@ -33,7 +33,7 @@ Build the argument one point at a time.
   Text, figures or code on one side.
 
   #callout(title: [Note])[
-    `callout` works in every variation.
+    `callout` works in both variants.
   ]
 ][
   === Right

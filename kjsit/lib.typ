@@ -1,4 +1,4 @@
-// KJSIT presentation themes for Touying.
+// KJSIT presentation theme (Charcoal) for Touying.
 //
 //   #import "kjsit/lib.typ": *
 //   #import kjsit.charcoal: *
