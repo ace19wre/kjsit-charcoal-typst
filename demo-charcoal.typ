@@ -13,10 +13,13 @@
     trust-logo: image("assets/Trust.svg"),
     seal: image("assets/favicon.svg"),
     seal-light: image("assets/favicon-white.svg"),
+    cover-seal: image("assets/favicon-ghost.svg"),
   ),
 )
 
 #title-slide(extra: [Guide: Prof. A. B. Name])
+
+#agenda-slide()
 
 #include "demo-content.typ"
 

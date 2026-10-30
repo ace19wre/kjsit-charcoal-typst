@@ -18,17 +18,17 @@
   paper.transparentize(86%),
 )
 
-// Title and ending slides: the full "KJSIT" in outline in the bottom-right
-// corner, and The Edge along the bottom left.
-#let _cover-background = {
-  place(right + bottom, dx: -12pt, dy: -56pt, text(
-    font: heading-font,
-    size: 200pt,
-    fill: rgb(0, 0, 0, 0),
-    stroke: 1.2pt + paper.transparentize(78%),
-  )[KJSIT])
-  place(left + bottom, edge-bar(length: 46%, thickness: 10pt, tip: 22%))
-}
+// The title, agenda and end slides follow touying-au-community: one large,
+// faint device on a quiet canvas, text on the left.
+
+// "KJSIT" drawn in outline, as background art.
+#let _outline-name(size, ..edges) = text(
+  font: heading-font,
+  size: size,
+  ..edges,
+  fill: rgb(0, 0, 0, 0),
+  stroke: 1.2pt + paper.transparentize(84%),
+)[KJSIT]
 
 #let slide(
   title: auto,
@@ -109,44 +109,53 @@
   )
 })
 
+/// Title slide. A faint seal sits at the right when `config-info` has
+/// `cover-seal: image(..)` (the demo uses `assets/favicon-ghost.svg`).
 #let title-slide(config: (:), extra: none, ..args) = touying-slide-wrapper(
   self => {
+    let seal = self.info.at("cover-seal", default: none)
     self = utils.merge-dicts(
       self,
       config,
       config-common(freeze-slide-counter: true),
       config-page(
-        margin: (x: 60pt, top: 40pt, bottom: 44pt),
+        margin: (x: 60pt, top: 48pt, bottom: 40pt),
         header: none,
         footer: none,
-        background: _cover-background,
+        background: if seal != none {
+          place(right + horizon, dx: -48pt, {
+            set image(height: 440pt)
+            seal
+          })
+        },
       ),
     )
     let info = self.info + args.named()
     let body = grid(
-      rows: (auto, 1fr, auto),
+      rows: (auto, 1fr),
+      // Identity top left, Trust mark top right.
       cover-logos(self, height: 42pt, dark: true),
-      std.align(horizon, block(width: 78%, {
+      std.align(horizon, block(width: 64%, {
         text(font: heading-font, size: 40pt, fill: paper, info.title)
         if info.subtitle != none {
-          v(10pt)
+          v(8pt)
           text(size: 20pt, fill: soft, info.subtitle)
         }
-      })),
-      {
+        v(24pt)
+        edge-bar(length: 56pt, thickness: 5pt, tip: 40%)
+        v(24pt)
         set text(size: 15pt, fill: paper)
         authors-of(info).join([ #h(.4em)·#h(.4em) ])
         set text(size: 12pt, fill: soft)
         linebreak()
         (
           info.at("department", default: none),
-          info.institution,
           if info.date != none { utils.display-info-date(self) },
           extra,
         )
           .filter(x => x != none)
           .join([ #h(.4em)·#h(.4em) ])
-      },
+      })),
     )
     touying-slide(self: self, body)
   },
@@ -258,6 +267,8 @@
   )
 })
 
+/// End slide: the logo and message centred over "KJSIT" in outline, scaled
+/// to fill the page width.
 #let ending-slide(config: (:), title: [Thank you], body) = touying-slide-wrapper(
   self => {
     self = utils.merge-dicts(
@@ -265,21 +276,91 @@
       config,
       config-common(freeze-slide-counter: true),
       config-page(
-        margin: (x: 60pt, y: 44pt),
+        margin: 60pt,
         header: none,
         footer: none,
-        background: _cover-background,
+        // 92% of the page width, since the T's serif reaches past its advance
+        // width. The box spans only the capitals, so they centre on the page
+        // and the J's tail hangs below.
+        background: place(center + horizon, context {
+          let edges = (top-edge: "cap-height", bottom-edge: "baseline")
+          let width = measure(_outline-name(100pt, ..edges)).width
+          _outline-name(100pt * (page.width * 92% / width), ..edges)
+        }),
       ),
     )
-    let content = std.align(horizon, {
+    let content = std.align(center + horizon, {
       invisible-heading(self.slide-level, title)
-      text(font: heading-font, size: 52pt, fill: paper, title)
-      v(12pt)
-      text(size: 18pt, fill: soft, body)
+      {
+        set image(height: 72pt)
+        logo-light-on-dark(self, size: 24pt, inset: 10pt)
+      }
+      v(28pt)
+      text(font: heading-font, size: 30pt, fill: paper, title)
+      if body != [] and body != none {
+        v(6pt)
+        text(size: 15pt, fill: soft, body)
+      }
     })
     touying-slide(self: self, content)
   },
 )
+
+// Agenda sizes to try, largest first, so long agendas still fit.
+#let _agenda-sizes = (36pt, 32pt, 28pt, 24pt, 21pt, 18pt, 16pt)
+
+/// Agenda: every section, the current one (or the first, before any section)
+/// bright and the rest faded. "KJSIT" sits in the top-right corner, in the
+/// 40% of the width the list never uses.
+#let agenda-slide(config: (:), title: [Agenda]) = touying-slide-wrapper(self => {
+  self = utils.merge-dicts(
+    self,
+    config,
+    config-page(
+      margin: (x: 60pt, top: 48pt, bottom: 64pt),
+      header: none,
+      footer: pad(x: 60pt, bottom: 18pt, std.align(horizon, grid(
+        columns: (auto, 1fr, auto),
+        align: horizon,
+        seal-light-on-dark(self, height: 22pt, size: 10pt),
+        [],
+        text(size: 10pt, fill: soft, slide-count),
+      ))),
+    ),
+  )
+  let list = context {
+    let sections = query(heading.where(level: 1, outlined: true))
+    let current = calc.max(section-index(), 1)
+    // Lines within an item sit closer than the items themselves, so a wrapped
+    // name still reads as one entry.
+    let items(size) = block(width: 55%, stack(
+      spacing: size * .55,
+      ..sections
+        .enumerate()
+        .map(((i, s)) => block(par(leading: .3em, link(s.location(), text(
+          font: heading-font,
+          size: size,
+          fill: if i + 1 == current { paper } else { paper.transparentize(62%) },
+          s.body,
+        ))))),
+    ))
+    layout(region => {
+      let size = _agenda-sizes.find(size => (
+        measure(width: region.width, items(size)).height <= region.height
+      ))
+      if size == none { size = _agenda-sizes.last() }
+      items(size)
+    })
+  }
+  // The full-height grid row gives the list a bounded height to fit and
+  // centre in.
+  let content = {
+    invisible-heading(self.slide-level, title)
+    place(top + right, _outline-name(130pt, bottom-edge: "descender"))
+    grid(rows: 100%, columns: 100%, align: horizon, list)
+  }
+  touying-slide(self: self, content)
+})
 
 #let notes(self: none, ..args) = touying-notes(
   self: self,

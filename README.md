@@ -9,7 +9,7 @@ The source of every slide in the demo decks is the same; only the theme import c
 |---|---|---|---|
 | `edge` | White canvas framed by "The Edge" red bars, red panel on the cover | Project reviews, formal talks | Somaiya Brand Centre |
 | `crimson` | Progress bar, red titles, three-colour footer band | Lectures, long decks | Touying University |
-| `charcoal` | Dark Gray canvas, white text; progress line along the top, red tick before titles, Edge bottom bar with the page number in a red block; section slides with a red rail down the right edge (Edge example 3), the outlined section number on the left, and a title that shrinks to fit with the progress line under it; full "KJSIT" outline on the cover | Auditoriums, washed-out projectors | touying-au-community + Edge + Crimson |
+| `charcoal` | Dark Gray canvas, white text; progress line along the top, red tick before titles, Edge bottom bar with the page number in a red block; section slides with a red rail down the right edge (Edge example 3), the outlined section number on the left, and a title that shrinks to fit with the progress line under it; cover with a faint seal at the right, an agenda slide and an end slide with "KJSIT" in outline (after touying-au-community) | Auditoriums, washed-out projectors | touying-au-community + Edge + Crimson |
 
 Previews: `previews/sheet-<theme>.png` (all slides on one sheet) and `previews/<theme>.pdf`.
 
@@ -49,7 +49,8 @@ Copy the `kjsit/` folder next to your `.typ` file, then:
 Compile with `typst compile deck.typ` or `typst watch deck.typ`.
 
 Every theme provides `title-slide`, `slide`, `new-section-slide` (automatic on `=`),
-`focus-slide` and `ending-slide`. `crimson` also has `matrix-slide`.
+`focus-slide` and `ending-slide`. `crimson` also has `matrix-slide`; `charcoal` has
+`agenda-slide()`, which lists every section with the current one highlighted.
 
 ### Extra info keys
 
@@ -76,6 +77,7 @@ recolour or redraw it. Pass it through `config-info`. Every slot is optional:
 | `seal` | `favicon.svg` (seal only) | Not used by the current themes; available as `seal-of(self)` for your own layouts |
 | `seal-light` | `favicon-white.svg` (white seal) | `charcoal` footer: the full logo is unreadable at footer size |
 | `logo-light` | `kjsit-print-white.svg` (the brand's all-white "reverse identity") | Dark backgrounds (`charcoal`) |
+| `cover-seal` | `favicon-ghost.svg` (white seal at 7% opacity) | `charcoal` title slide, large at the right |
 
 `kjsit-print-white.svg` and `favicon-white.svg` are copies of the originals with
 every fill set to white. That matches the reverse identity the
@@ -83,6 +85,11 @@ every fill set to white. That matches the reverse identity the
 on Power Red. Without `logo-light`, dark backgrounds show `logo` on a white
 patch. Without `logo`, the themes print a plain text label, "K J Somaiya /
 Institute of Technology", instead.
+
+`favicon-ghost.svg` is the white seal made faint so it can sit behind the
+title. The brand guidelines ask that the logo isn't altered or given effects,
+so get it approved before using it in an official deck. Leave `cover-seal` out
+and the title slide simply has no seal.
 
 The themes follow the brand placement rules: identity top-left or bottom-left,
 always on white or solid colour, never on a gradient.
