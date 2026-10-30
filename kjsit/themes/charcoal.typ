@@ -33,6 +33,12 @@
 // The slide number in a red block at the bottom-right corner. Place it from
 // a footer, not the background: the background is laid out before the slide
 // counter steps, so it would show the previous slide's number.
+// The deck date as "31 October 2026", or none without `config-info(date)`.
+#let _date(self) = {
+  let date = self.info.at("date", default: none)
+  if type(date) == datetime { date.display("[day padding:none] [month repr:long] [year]") } else { date }
+}
+
 #let _page-block = place(bottom + right, block(
   width: 58pt,
   height: 36pt,
@@ -86,7 +92,16 @@
       column-gutter: 14pt,
       align: horizon,
       seal-light-on-dark(self, height: 24pt, size: 10pt),
-      short-title-of(self),
+      {
+        short-title-of(self)
+        // With `show-date: true`, the deck date follows the title.
+        if self.store.show-date and _date(self) != none {
+          h(8pt)
+          text(fill: vitality-red, sym.bar.v)
+          h(8pt)
+          _date(self)
+        }
+      },
     ))
     _page-block
   }
@@ -387,10 +402,14 @@
 )
 
 /// KJSIT Charcoal theme (dark).
+///
+/// - show-date (bool): show the deck date after the title in the footer of
+///   every content slide.
 #let charcoal-theme(
   aspect-ratio: "16-9",
   align: top,
   title: self => utils.display-current-heading(depth: self.slide-level),
+  show-date: false,
   ..args,
   body,
 ) = {
@@ -420,7 +439,7 @@
       neutral-darkest: paper,
     ),
     config-info(institution: [K J Somaiya Institute of Technology]),
-    config-store(align: align, title: title),
+    config-store(align: align, title: title, show-date: show-date),
     ..args,
   )
   body

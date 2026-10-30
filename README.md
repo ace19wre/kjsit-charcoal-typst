@@ -73,6 +73,7 @@ Slides: `title-slide`, `agenda-slide`, `slide`, `new-section-slide` (automatic o
 ### Handy options
 
 ```typst
+#show: charcoal-theme.with(show-date: true, config-info(..))  // date after the title in every content-slide footer
 #show: charcoal-theme.with(aspect-ratio: "4-3", config-info(..))
 #show: charcoal-theme.with(config-common(handout: true), config-info(..))  // one page per slide, for printing
 ```
