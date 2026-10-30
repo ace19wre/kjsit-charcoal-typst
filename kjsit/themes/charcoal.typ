@@ -1,44 +1,86 @@
-// KJSIT "Charcoal" theme.
+// KJSIT "Charcoal" theme, in dark (default) and light variants.
 //
-// A dark variation in the spirit of touying-au-community: Pantone Dark Gray
-// canvas, white text, red used sparingly as The Edge and accents. Good for
-// auditoriums and projectors that wash out light slides. Pass the brand's
-// reverse (white) logo as `logo-light`; otherwise `logo` goes on a white patch.
+// Dark: Pantone Dark Gray canvas, white text, red used for The Edge and
+// accents; good for auditoriums and projectors that wash out light slides.
+// Light: white canvas, Dark Gray text, Power Red accents; good for printing
+// and bright rooms. Pass the brand's reverse (white) logo as `logo-light` for
+// dark backgrounds and the colour logo as `logo` for light ones.
 
 #import "@preview/touying:0.8.0": *
 #import "../brand.typ": *
 
-#let canvas = dark-gray
-#let soft = paper.darken(30%)
+// Colours per variant. Every colour below comes from here, so both variants
+// share one set of layouts.
+#let _palettes = (
+  dark: (
+    canvas: dark-gray,
+    ink: paper,
+    soft: paper.darken(30%),
+    accent: vitality-red,
+    // The unfilled part of the progress line.
+    track: paper.transparentize(86%),
+    // Outlined "KJSIT" and section numbers.
+    outline: paper.transparentize(84%),
+    mosaic: paper.transparentize(86%),
+    // Agenda sections other than the current one.
+    faded: paper.transparentize(62%),
+  ),
+  light: (
+    canvas: paper,
+    ink: dark-gray,
+    soft: cool-gray,
+    // Vitality Red is too harsh as text on white; it stays on Edge tips.
+    accent: power-red,
+    // Stronger than a straight inversion of dark: light greys wash out on
+    // bright screens and projectors.
+    track: dark-gray.transparentize(78%),
+    outline: dark-gray.transparentize(50%),
+    mosaic: dark-gray.transparentize(84%),
+    faded: dark-gray.transparentize(45%),
+  ),
+)
 
-// Deck progress line, after Crimson: Vitality Red over a faint white track.
-#let _progress(height: 4pt) = components.progress-bar(
+#let _pal(self) = _palettes.at(self.store.variant)
+#let _dark(self) = self.store.variant == "dark"
+
+// Deck progress line, after Crimson: the accent over a faint track.
+#let _progress(pal, height: 4pt) = components.progress-bar(
   height: height,
-  vitality-red,
-  paper.transparentize(86%),
+  pal.accent,
+  pal.track,
 )
 
 // The title, agenda and end slides follow touying-au-community: one large,
 // faint device on a quiet canvas, text on the left.
 
 // "KJSIT" drawn in outline, as background art.
-#let _outline-name(size, ..edges) = text(
+#let _outline-name(pal, size, ..edges) = text(
   font: heading-font,
   size: size,
   ..edges,
   fill: rgb(0, 0, 0, 0),
-  stroke: 1.2pt + paper.transparentize(84%),
+  stroke: 1.2pt + pal.outline,
 )[KJSIT]
 
-// The slide number in a red block at the bottom-right corner. Place it from
-// a footer, not the background: the background is laid out before the slide
-// counter steps, so it would show the previous slide's number.
+// The seal for footers: white on dark, colour on light.
+#let _footer-seal(self, height) = if _dark(self) {
+  seal-light-on-dark(self, height: height, size: 10pt)
+} else if self.info.at("seal", default: none) != none {
+  seal-of(self, height: height)
+} else {
+  set image(height: height)
+  logo-dark-on-light(self, size: 10pt)
+}
+
 // The deck date as "31 October 2026", or none without `config-info(date)`.
 #let _date(self) = {
   let date = self.info.at("date", default: none)
   if type(date) == datetime { date.display("[day padding:none] [month repr:long] [year]") } else { date }
 }
 
+// The slide number in a red block at the bottom-right corner. Place it from
+// a footer, not the background: the background is laid out before the slide
+// counter steps, so it would show the previous slide's number.
 #let _page-block = place(bottom + right, block(
   width: 58pt,
   height: 36pt,
@@ -63,41 +105,42 @@
 ) = touying-slide-wrapper(self => {
   if align != auto { self.store.align = align }
   if title != auto { self.store.title = title }
+  let pal = _pal(self)
 
   // Edge-style title row: a red tick, the title, the section name on the right.
   let header(self) = {
     // The progress line, in the header for the same reason as `_page-block`.
-    place(top, block(width: 100%, _progress()))
+    place(top, block(width: 100%, _progress(pal)))
     set std.align(bottom)
     pad(x: 52pt, bottom: 18pt, grid(
       columns: (auto, 1fr, auto),
       column-gutter: 12pt,
       align: horizon,
-      edge-tick(height: 26pt, width: 5pt, fill: vitality-red),
-      text(font: heading-font, size: 28pt, fill: paper, utils.call-or-display(
+      edge-tick(height: 26pt, width: 5pt, fill: pal.accent),
+      text(font: heading-font, size: 28pt, fill: pal.ink, utils.call-or-display(
         self,
         self.store.title,
       )),
-      text(size: 10pt, fill: soft, tracking: .08em, upper(
+      text(size: 10pt, fill: pal.soft, tracking: .08em, upper(
         utils.display-current-heading(level: 1, numbered: false),
       )),
     ))
   }
   let footer(self) = {
     set std.align(horizon)
-    set text(size: 10pt, fill: soft)
+    set text(size: 10pt, fill: pal.soft)
     // Right padding clears the page-number block.
     pad(left: 52pt, right: 84pt, bottom: 12pt, grid(
       columns: (auto, 1fr),
       column-gutter: 14pt,
       align: horizon,
-      seal-light-on-dark(self, height: 24pt, size: 10pt),
+      _footer-seal(self, 24pt),
       {
         short-title-of(self)
         // With `show-date: true`, the deck date follows the title.
         if self.store.show-date and _date(self) != none {
           h(8pt)
-          text(fill: vitality-red, sym.bar.v)
+          text(fill: pal.accent, sym.bar.v)
           h(8pt)
           _date(self)
         }
@@ -128,11 +171,13 @@
 })
 
 /// Title slide, with the small L of Edge example 2 in the bottom-left corner.
-/// A faint seal sits at the right when `config-info` has
-/// `cover-seal: image(..)` (the demo uses `assets/favicon-ghost.svg`).
+/// A faint seal sits at the right when `config-info` has `cover-seal` (dark;
+/// the demo uses `assets/favicon-ghost.svg`) or `cover-seal-dark` (light;
+/// `assets/favicon-ghost-dark.svg`).
 #let title-slide(config: (:), extra: none, ..args) = touying-slide-wrapper(
   self => {
-    let seal = self.info.at("cover-seal", default: none)
+    let pal = _pal(self)
+    let seal = self.info.at(if _dark(self) { "cover-seal" } else { "cover-seal-dark" }, default: none)
     self = utils.merge-dicts(
       self,
       config,
@@ -157,19 +202,19 @@
     let body = grid(
       rows: (auto, 1fr),
       // Identity top left, Trust mark top right.
-      cover-logos(self, height: 42pt, dark: true),
+      cover-logos(self, height: 42pt, dark: _dark(self)),
       std.align(horizon, block(width: 64%, {
-        text(font: heading-font, size: 40pt, fill: paper, info.title)
+        text(font: heading-font, size: 40pt, fill: pal.ink, info.title)
         if info.subtitle != none {
           v(8pt)
-          text(size: 20pt, fill: soft, info.subtitle)
+          text(size: 20pt, fill: pal.soft, info.subtitle)
         }
         v(24pt)
         edge-bar(length: 56pt, thickness: 5pt, tip: 40%)
         v(24pt)
-        set text(size: 15pt, fill: paper)
+        set text(size: 15pt, fill: pal.ink)
         authors-of(info).join([ #h(.4em)·#h(.4em) ])
-        set text(size: 12pt, fill: soft)
+        set text(size: 12pt, fill: pal.soft)
         linebreak()
         (
           info.at("department", default: none),
@@ -188,17 +233,17 @@
 // title may overflow rather than become unreadable.
 #let _title-sizes = (44pt, 40pt, 36pt, 32pt, 28pt, 24pt, 20pt)
 
-#let _section-head(eyebrow, title, size, line, hyphenate: false) = {
-  text(size: 14pt, fill: vitality-red, tracking: .14em, upper(eyebrow))
+#let _section-head(pal, eyebrow, title, size, line, hyphenate: false) = {
+  text(size: 14pt, fill: pal.accent, tracking: .14em, upper(eyebrow))
   v(10pt)
-  text(font: heading-font, size: size, fill: paper, hyphenate: hyphenate, title)
+  text(font: heading-font, size: size, fill: pal.ink, hyphenate: hyphenate, title)
   v(20pt)
   line
 }
 
 // The eyebrow, title and progress line at the largest title size that fits
 // the available space, centred vertically in it.
-#let _fit-head(level) = context {
+#let _fit-head(pal, level) = context {
   let heading = utils.current-heading(level: level)
   let title = if heading == none { [] } else { heading.body }
   let eyebrow = [Section #section-index() of #section-total()]
@@ -216,7 +261,7 @@
       (hyphenate or widest(size) <= region.width)
         and measure(block(
           width: region.width,
-          _section-head(eyebrow, title, size, block(height: 4pt), hyphenate: hyphenate),
+          _section-head(pal, eyebrow, title, size, block(height: 4pt), hyphenate: hyphenate),
         )).height <= region.height
     )
     // Prefer no hyphenation; fall back to it only when some word is too wide
@@ -227,7 +272,7 @@
     if size == none { size = _title-sizes.last() }
     std.align(horizon, block(
       width: 100%,
-      _section-head(eyebrow, title, size, _progress(), hyphenate: hyphenate),
+      _section-head(pal, eyebrow, title, size, _progress(pal), hyphenate: hyphenate),
     ))
   })
 }
@@ -238,6 +283,7 @@
 // never overlap.
 #let new-section-slide(config: (:), level: 1, numbered: false, body) = touying-slide-wrapper(
   self => {
+    let pal = _pal(self)
     self = utils.merge-dicts(
       self,
       config,
@@ -260,16 +306,17 @@
           size: 170pt,
           bottom-edge: "descender",
           fill: rgb(0, 0, 0, 0),
-          stroke: 1pt + paper.transparentize(84%),
+          stroke: 1pt + pal.outline,
           section-number(),
         ),
-        _fit-head(level),
+        _fit-head(pal, level),
       ))
     }
     touying-slide(self: self, content + body)
   },
 )
 
+// Red in both variants, with white text.
 #let focus-slide(config: (:), body) = touying-slide-wrapper(self => {
   self = utils.merge-dicts(
     self,
@@ -292,7 +339,7 @@
 
 // The end-slide mosaic: rows of faint "KJSIT", every other row shifted half
 // a tile, like bricks.
-#let _mosaic = {
+#let _mosaic(pal) = {
   let size = 30pt
   let word = text(
     font: heading-font,
@@ -300,7 +347,7 @@
     tracking: .06em,
     top-edge: "cap-height",
     bottom-edge: "baseline",
-    fill: paper.transparentize(86%),
+    fill: pal.mosaic,
   )[KJSIT]
   let y = 14pt
   for row in range(7) {
@@ -315,9 +362,10 @@
 
 /// End slide. Top half: the KJSIT mosaic, fading out towards the middle, with
 /// the message centred there. Bottom half: a solid Power Red ribbon with the
-/// white logo centred on it.
+/// white logo centred on it, in both variants.
 #let ending-slide(config: (:), title: [Thank you], body) = touying-slide-wrapper(
   self => {
+    let pal = _pal(self)
     self = utils.merge-dicts(
       self,
       config,
@@ -325,7 +373,7 @@
       config-page(margin: 0pt, header: none, footer: none, background: none),
     )
     let top-half = block(width: 100%, height: 100%, clip: true, {
-      _mosaic
+      _mosaic(pal)
       // The fade: the mosaic shows fully at both edges and not at all in the
       // middle, where the message sits.
       place(top + left, rect(
@@ -333,18 +381,18 @@
         height: 100%,
         stroke: none,
         fill: gradient.linear(
-          (canvas.transparentize(100%), 0%),
-          (canvas, 50%),
-          (canvas.transparentize(100%), 100%),
+          (pal.canvas.transparentize(100%), 0%),
+          (pal.canvas, 50%),
+          (pal.canvas.transparentize(100%), 100%),
         ),
       ))
       place(center + horizon, block(width: 60%, {
         set std.align(center)
         invisible-heading(self.slide-level, title)
-        text(font: heading-font, size: 40pt, fill: paper, title)
+        text(font: heading-font, size: 40pt, fill: pal.ink, title)
         if body != [] and body != none {
           v(8pt)
-          text(size: 14pt, fill: soft, body)
+          text(size: 14pt, fill: pal.soft, body)
         }
       }))
     })
@@ -369,6 +417,7 @@
 /// 40% of the width the list never uses. The bottom bar and page block match
 /// the content slides.
 #let agenda-slide(config: (:), title: [Agenda]) = touying-slide-wrapper(self => {
+  let pal = _pal(self)
   self = utils.merge-dicts(
     self,
     config,
@@ -376,10 +425,7 @@
       margin: (x: 60pt, top: 48pt, bottom: 64pt),
       header: none,
       footer: {
-        pad(left: 60pt, right: 84pt, bottom: 12pt, std.align(
-          horizon,
-          seal-light-on-dark(self, height: 22pt, size: 10pt),
-        ))
+        pad(left: 60pt, right: 84pt, bottom: 12pt, std.align(horizon, _footer-seal(self, 22pt)))
         _page-block
       },
       background: place(bottom + left, edge-bar(length: 100%, thickness: 6pt, tip: 9%)),
@@ -397,7 +443,7 @@
         .map(((i, s)) => block(par(leading: .3em, link(s.location(), text(
           font: heading-font,
           size: size,
-          fill: if i + 1 == current { paper } else { paper.transparentize(62%) },
+          fill: if i + 1 == current { pal.ink } else { pal.faded },
           s.body,
         ))))),
     ))
@@ -413,7 +459,7 @@
   // centre in.
   let content = {
     invisible-heading(self.slide-level, title)
-    place(top + right, _outline-name(130pt, bottom-edge: "descender"))
+    place(top + right, _outline-name(pal, 130pt, bottom-edge: "descender"))
     grid(rows: 100%, columns: 100%, align: horizon, list)
   }
   touying-slide(self: self, content)
@@ -430,22 +476,26 @@
   ..args,
 )
 
-/// KJSIT Charcoal theme (dark).
+/// KJSIT Charcoal theme.
 ///
+/// - variant (str): "dark" (default) or "light".
 /// - show-date (bool): show the deck date after the title in the footer of
 ///   every content slide.
 #let charcoal-theme(
   aspect-ratio: "16-9",
   align: top,
   title: self => utils.display-current-heading(depth: self.slide-level),
+  variant: "dark",
   show-date: false,
   ..args,
   body,
 ) = {
+  assert(variant in _palettes, message: "variant must be \"dark\" or \"light\"")
+  let pal = _palettes.at(variant)
   show: touying-slides.with(
     config-page(
       ..utils.page-args-from-aspect-ratio(aspect-ratio),
-      fill: canvas,
+      fill: pal.canvas,
       header-ascent: 0pt,
       footer-descent: 0pt,
       margin: (top: 92pt, bottom: 48pt, x: 52pt),
@@ -456,19 +506,19 @@
       new-section-slide-fn: new-section-slide,
     ),
     config-methods(
-      init: (self: none, body) => brand-init(self: self, dark: true, body),
-      alert: (self: none, it) => text(fill: vitality-red, it),
+      init: (self: none, body) => brand-init(self: self, dark: variant == "dark", body),
+      alert: (self: none, it) => text(fill: pal.accent, it),
     ),
     config-colors(
-      primary: vitality-red,
+      primary: pal.accent,
       primary-dark: power-red,
-      secondary: soft,
+      secondary: pal.soft,
       tertiary: power-red,
-      neutral-lightest: canvas,
-      neutral-darkest: paper,
+      neutral-lightest: pal.canvas,
+      neutral-darkest: pal.ink,
     ),
     config-info(institution: [K J Somaiya Institute of Technology]),
-    config-store(align: align, title: title, show-date: show-date),
+    config-store(align: align, title: title, variant: variant, show-date: show-date),
     ..args,
   )
   body

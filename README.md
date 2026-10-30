@@ -5,8 +5,15 @@ A presentation theme for K J Somaiya Institute of Technology, built on
 Colours, type and the Edge graphic device follow the
 [Somaiya Brand Centre](https://brand.somaiya.edu.in/en/design-centre).
 
-Charcoal is a dark theme: a Dark Gray canvas, white text and red used for The
-Edge. It works well in auditoriums and on projectors that wash out light slides.
+Charcoal comes in two variants that share every layout:
+
+- **Dark** (default): a Dark Gray canvas, white text and red used for The Edge.
+  Good for auditoriums and projectors that wash out light slides.
+- **Light** (`variant: "light"`): a white canvas, Dark Gray text and Power Red
+  accents. Good for printing and bright rooms.
+
+The red pieces (Edge bars, page-number blocks, section rail, the red focus slide
+and the end slide's red half) look the same in both.
 
 | Slide | Look |
 |---|---|
@@ -20,8 +27,9 @@ The title, agenda and end slides take their layout from
 [touying-au-community](https://typst.app/universe/package/touying-au-community),
 and the progress line from Touying's University theme.
 
-Previews: `previews/charcoal.pdf` and `previews/sheet-charcoal.png` (all slides on
-one sheet).
+Previews: `previews/charcoal.pdf` and `previews/charcoal-light.pdf`, plus
+`previews/sheet-charcoal.png` and `previews/sheet-charcoal-light.png` (all slides
+on one sheet).
 
 ## Quick start
 
@@ -42,7 +50,9 @@ Copy the `kjsit/` and `assets/` folders next to your `.typ` file, then:
     logo-light: image("assets/kjsit-print-white.svg"),
     trust-logo: image("assets/Trust.svg"),
     seal-light: image("assets/favicon-white.svg"),
+    seal: image("assets/favicon.svg"),
     cover-seal: image("assets/favicon-ghost.svg"),
+    cover-seal-dark: image("assets/favicon-ghost-dark.svg"),
   ),
 )
 
@@ -59,8 +69,10 @@ Copy the `kjsit/` and `assets/` folders next to your `.typ` file, then:
 #ending-slide[Contact: name\@somaiya.edu]
 ```
 
-Compile with `typst compile deck.typ` or `typst watch deck.typ`. The full demo is
-`demo-charcoal.typ`; its slides live in `demo-content.typ`.
+Compile with `typst compile deck.typ` or `typst watch deck.typ`. The full demos
+are `demo-charcoal.typ` (dark) and `demo-charcoal-light.typ` (light); their slides
+live in `demo-content.typ`. Passing every logo slot lets one file switch variants
+by changing `variant` alone.
 
 Slides: `title-slide`, `agenda-slide`, `slide`, `new-section-slide` (automatic on
 `=`), `focus-slide` and `ending-slide`.
@@ -73,6 +85,7 @@ Slides: `title-slide`, `agenda-slide`, `slide`, `new-section-slide` (automatic o
 ### Handy options
 
 ```typst
+#show: charcoal-theme.with(variant: "light", config-info(..))  // the light variant
 #show: charcoal-theme.with(show-date: true, config-info(..))  // date after the title in every content-slide footer
 #show: charcoal-theme.with(aspect-ratio: "4-3", config-info(..))
 #show: charcoal-theme.with(config-common(handout: true), config-info(..))  // one page per slide, for printing
@@ -85,22 +98,26 @@ recolours or redraws it. Pass it through `config-info`. Every slot is optional:
 
 | Key | File | Where it appears |
 |---|---|---|
-| `logo-light` | `kjsit-print-white.svg` (the brand's all-white "reverse identity") | Title slide top-left, end slide |
-| `logo` | `kjsit-print.svg` (Somaiya Vidyavihar + KJSIT lockup) | Used on a white patch when `logo-light` is missing |
+| `logo` | `kjsit-print.svg` (Somaiya Vidyavihar + KJSIT lockup) | Light: title slide top-left. Dark: used on a white patch when `logo-light` is missing |
+| `logo-light` | `kjsit-print-white.svg` (the brand's all-white "reverse identity") | Dark: title slide top-left. Both: the end slide's red half |
 | `trust-logo` | `Trust.svg` (Somaiya Trust) | Title slide top-right |
-| `seal-light` | `favicon-white.svg` (white seal) | Footers: the full logo is unreadable at footer size |
-| `cover-seal` | `favicon-ghost.svg` (white seal at 7% opacity) | Title slide, large at the right |
-| `seal` | `favicon.svg` (seal only) | Not used by the theme; available as `seal-of(self)` for your own layouts |
+| `seal` | `favicon.svg` (seal only) | Light: footers |
+| `seal-light` | `favicon-white.svg` (white seal) | Dark: footers |
+| `cover-seal` | `favicon-ghost.svg` (white seal at 7% opacity) | Dark: title slide, large at the right |
+| `cover-seal-dark` | `favicon-ghost-dark.svg` (black seal at 20% opacity) | Light: title slide, large at the right |
+
+The footers use the seal because the full logo is unreadable at footer size.
 
 `kjsit-print-white.svg` and `favicon-white.svg` are copies of the originals with
 every fill set to white, which matches the reverse identity the Brand Centre
 shows on black and on Power Red. Without `logo` or `logo-light`, the theme
 prints a plain text label, "K J Somaiya / Institute of Technology", instead.
 
-`favicon-ghost.svg` is the white seal made faint so it can sit behind the
-title. The brand guidelines ask that the logo isn't altered or given effects,
-so get it approved before using it in an official deck. Leave `cover-seal` out
-and the title slide simply has no seal.
+`favicon-ghost.svg` and `favicon-ghost-dark.svg` are the white and black
+(the brand's identity for white backgrounds) seals made faint, so they can sit
+behind the title. The brand guidelines ask that the logo isn't altered or given
+effects, so get them approved before using them in an official deck. Leave
+`cover-seal` / `cover-seal-dark` out and the title slide simply has no seal.
 
 The identity always sits top-left or bottom-left, on a solid colour.
 
@@ -126,7 +143,8 @@ kjsit/
   brand.typ            palette, fonts, Edge pieces, shared styling
   themes/charcoal.typ  the theme
 assets/                official logos and their white and faint copies
-demo-charcoal.typ      demo deck
+demo-charcoal.typ      demo deck, dark
+demo-charcoal-light.typ  demo deck, light
 demo-content.typ       the demo slides
-previews/              rendered demo
+previews/              rendered demos
 ```
