@@ -3,6 +3,4 @@
 #import "edge.typ"
 #import "crimson.typ"
 #import "navigator.typ"
-#import "gradient.typ"
 #import "charcoal.typ"
-#import "lecture.typ"

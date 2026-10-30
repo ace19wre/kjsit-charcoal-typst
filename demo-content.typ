@@ -7,7 +7,7 @@
 
 == Why this template
 
-- One source file, six KJSIT looks: change a single import to switch
+- One source file, several KJSIT looks: change a single import to switch
 - Brand palette and type from the Somaiya Brand Centre
   - Power Red, Vitality Red, Cool Gray and Dark Gray
   - Marcellus headings, Fira Sans body

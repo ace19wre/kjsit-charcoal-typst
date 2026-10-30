@@ -19,6 +19,19 @@
   body,
 )
 
+// Title and ending slides: the full "KJSIT" in outline in the bottom-right
+// corner, and
+// The Edge along the bottom left.
+#let _cover-background = {
+  place(right + bottom, dx: -12pt, dy: -56pt, text(
+    font: heading-font,
+    size: 200pt,
+    fill: rgb(0, 0, 0, 0),
+    stroke: 1.2pt + paper.transparentize(78%),
+  )[KJSIT])
+  place(left + bottom, edge-bar(length: 46%, thickness: 10pt, tip: 22%))
+}
+
 #let slide(
   title: auto,
   config: (:),
@@ -86,10 +99,7 @@
         margin: (x: 60pt, top: 40pt, bottom: 44pt),
         header: none,
         footer: none,
-        background: {
-          place(right + bottom, dx: 40pt, dy: 60pt, _watermark(size: 300pt)[KJ])
-          place(left + bottom, edge-bar(length: 46%, thickness: 10pt, tip: 22%))
-        },
+        background: _cover-background,
       ),
     )
     let info = self.info + args.named()
@@ -180,10 +190,7 @@
         margin: (x: 60pt, y: 44pt),
         header: none,
         footer: none,
-        background: {
-          place(right + bottom, dx: 40pt, dy: 60pt, _watermark(size: 300pt)[KJ])
-          place(left + bottom, edge-bar(length: 46%, thickness: 10pt, tip: 22%))
-        },
+        background: _cover-background,
       ),
     )
     let content = std.align(horizon, {

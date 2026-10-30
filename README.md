@@ -1,8 +1,8 @@
 # KJSIT Touying themes
 
-Six presentation themes for K J Somaiya Institute of Technology, built on
+Four presentation themes for K J Somaiya Institute of Technology, built on
 [Touying 0.8.0](https://typst.app/universe/package/touying/) (needs Typst 0.15+).
-All six share one brand module, so colours, type and components stay consistent.
+All four share one brand module, so colours, type and components stay consistent.
 The source of every slide in the demo decks is the same; only the theme import changes.
 
 | Theme | Look | Good for | Modelled on |
@@ -10,9 +10,7 @@ The source of every slide in the demo decks is the same; only the theme import c
 | `edge` | White canvas framed by "The Edge" red bars, red panel on the cover | Project reviews, formal talks | Somaiya Brand Centre |
 | `crimson` | Progress bar, red titles, three-colour footer band | Lectures, long decks | Touying University |
 | `navigator` | Dark section-navigation strip, red title band, outline at every section | Long talks, seminars | Touying Stargazer |
-| `gradient` | Power Red to Vitality Red sweeps on cover, outline and section slides | Events, showcases | buaa-unofficial-gradient |
 | `charcoal` | Dark Gray canvas, white text, sparing red | Auditoriums, washed-out projectors | touying-au-community |
-| `lecture` | Thin red rule, course code in the header, lots of white | Course slides, printed handouts | (minimal) |
 
 Previews: `previews/sheet-<theme>.png` (all slides on one sheet) and `previews/<theme>.pdf`.
 
@@ -22,7 +20,7 @@ Copy the `kjsit/` folder next to your `.typ` file, then:
 
 ```typst
 #import "kjsit/lib.typ": *
-#import kjsit.edge: *        // or crimson, navigator, gradient, charcoal, lecture
+#import kjsit.edge: *        // or crimson, navigator, charcoal
 
 #show: edge-theme.with(      // crimson-theme, navigator-theme, ...
   config-info(
@@ -53,15 +51,12 @@ Compile with `typst compile deck.typ` or `typst watch deck.typ`.
 
 Every theme provides `title-slide`, `slide`, `new-section-slide` (automatic on `=`),
 `focus-slide` and `ending-slide`. Extras: `crimson` has `matrix-slide`;
-`navigator` has `outline-slide` and `tblock(title: [..])[..]`; `gradient` has
-`outline-slide`.
+`navigator` has `outline-slide` and `tblock(title: [..])[..]`.
 
-### Theme-specific info keys
+### Extra info keys
 
-- `lecture`: `course: [CSC 601 · Compiler Design]`, `unit-label: [Module]`
-  (default `[Unit]`), `author-label: [Presented by]` (default `[Faculty]`).
-- All themes read `department`, `institution` (defaults to the institute name)
-  and `short-title` (for footers).
+All themes read `department`, `institution` (defaults to the institute name)
+and `short-title` (for footers).
 
 ### Handy options
 
@@ -69,7 +64,7 @@ Every theme provides `title-slide`, `slide`, `new-section-slide` (automatic on `
 #show: crimson-theme.with(progress-bar: false, config-info(..))
 #show: navigator-theme.with(alpha: 30%, config-info(..))
 #show: edge-theme.with(aspect-ratio: "4-3", config-info(..))
-#show: lecture-theme.with(config-common(handout: true), config-info(..))  // print notes
+#show: edge-theme.with(config-common(handout: true), config-info(..))  // one page per slide, for printing
 ```
 
 ## Logos
@@ -81,7 +76,7 @@ recolour or redraw it. Pass it through `config-info`. Every slot is optional:
 |---|---|---|
 | `logo` | `kjsit-print.svg` (Somaiya Vidyavihar + KJSIT lockup) | Cover slides top-left; footers or headers of content slides |
 | `trust-logo` | `Trust.svg` (Somaiya Trust) | Cover slides top-right |
-| `seal` | `favicon.svg` (seal only) | `lecture` header, where the full logo would be too small to read |
+| `seal` | `favicon.svg` (seal only) | Not used by the current themes; available as `seal-of(self)` for your own layouts |
 | `seal-light` | `favicon-white.svg` (white seal) | `charcoal` footer: the full logo is unreadable at footer size |
 | `logo-light` | `kjsit-print-white.svg` (the brand's all-white "reverse identity") | Dark backgrounds (`charcoal`, `navigator`'s top strip) |
 
@@ -93,7 +88,7 @@ patch. Without `logo`, the themes print a plain text label, "K J Somaiya /
 Institute of Technology", instead.
 
 The themes follow the brand placement rules: identity top-left or bottom-left,
-always on white or solid colour, never on the gradient.
+always on white or solid colour, never on a gradient.
 
 ## Brand components (all themes)
 
