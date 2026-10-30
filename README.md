@@ -1,15 +1,14 @@
 # KJSIT Touying themes
 
-Four presentation themes for K J Somaiya Institute of Technology, built on
+Three presentation themes for K J Somaiya Institute of Technology, built on
 [Touying 0.8.0](https://typst.app/universe/package/touying/) (needs Typst 0.15+).
-All four share one brand module, so colours, type and components stay consistent.
+All three share one brand module, so colours, type and components stay consistent.
 The source of every slide in the demo decks is the same; only the theme import changes.
 
 | Theme | Look | Good for | Modelled on |
 |---|---|---|---|
 | `edge` | White canvas framed by "The Edge" red bars, red panel on the cover | Project reviews, formal talks | Somaiya Brand Centre |
 | `crimson` | Progress bar, red titles, three-colour footer band | Lectures, long decks | Touying University |
-| `navigator` | Dark section-navigation strip, red title band, outline at every section | Long talks, seminars | Touying Stargazer |
 | `charcoal` | Dark Gray canvas, white text, sparing red | Auditoriums, washed-out projectors | touying-au-community |
 
 Previews: `previews/sheet-<theme>.png` (all slides on one sheet) and `previews/<theme>.pdf`.
@@ -20,9 +19,9 @@ Copy the `kjsit/` folder next to your `.typ` file, then:
 
 ```typst
 #import "kjsit/lib.typ": *
-#import kjsit.edge: *        // or crimson, navigator, charcoal
+#import kjsit.edge: *        // or crimson, charcoal
 
-#show: edge-theme.with(      // crimson-theme, navigator-theme, ...
+#show: edge-theme.with(      // crimson-theme, charcoal-theme
   config-info(
     title: [Plant Disease Detection from Leaf Images],
     subtitle: [Final year project review],
@@ -50,8 +49,7 @@ Copy the `kjsit/` folder next to your `.typ` file, then:
 Compile with `typst compile deck.typ` or `typst watch deck.typ`.
 
 Every theme provides `title-slide`, `slide`, `new-section-slide` (automatic on `=`),
-`focus-slide` and `ending-slide`. Extras: `crimson` has `matrix-slide`;
-`navigator` has `outline-slide` and `tblock(title: [..])[..]`.
+`focus-slide` and `ending-slide`. `crimson` also has `matrix-slide`.
 
 ### Extra info keys
 
@@ -62,7 +60,6 @@ and `short-title` (for footers).
 
 ```typst
 #show: crimson-theme.with(progress-bar: false, config-info(..))
-#show: navigator-theme.with(alpha: 30%, config-info(..))
 #show: edge-theme.with(aspect-ratio: "4-3", config-info(..))
 #show: edge-theme.with(config-common(handout: true), config-info(..))  // one page per slide, for printing
 ```
@@ -78,7 +75,7 @@ recolour or redraw it. Pass it through `config-info`. Every slot is optional:
 | `trust-logo` | `Trust.svg` (Somaiya Trust) | Cover slides top-right |
 | `seal` | `favicon.svg` (seal only) | Not used by the current themes; available as `seal-of(self)` for your own layouts |
 | `seal-light` | `favicon-white.svg` (white seal) | `charcoal` footer: the full logo is unreadable at footer size |
-| `logo-light` | `kjsit-print-white.svg` (the brand's all-white "reverse identity") | Dark backgrounds (`charcoal`, `navigator`'s top strip) |
+| `logo-light` | `kjsit-print-white.svg` (the brand's all-white "reverse identity") | Dark backgrounds (`charcoal`) |
 
 `kjsit-print-white.svg` and `favicon-white.svg` are copies of the originals with
 every fill set to white. That matches the reverse identity the

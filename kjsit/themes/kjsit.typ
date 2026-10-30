@@ -2,5 +2,4 @@
 
 #import "edge.typ"
 #import "crimson.typ"
-#import "navigator.typ"
 #import "charcoal.typ"
