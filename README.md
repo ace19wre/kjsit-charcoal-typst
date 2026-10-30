@@ -9,7 +9,7 @@ The source of every slide in the demo decks is the same; only the theme import c
 |---|---|---|---|
 | `edge` | White canvas framed by "The Edge" red bars, red panel on the cover | Project reviews, formal talks | Somaiya Brand Centre |
 | `crimson` | Progress bar, red titles, three-colour footer band | Lectures, long decks | Touying University |
-| `charcoal` | Dark Gray canvas, white text, sparing red | Auditoriums, washed-out projectors | touying-au-community |
+| `charcoal` | Dark Gray canvas, white text; progress line along the top, red tick before titles, Edge bottom bar with the page number in a red block; section slides with a red rail down the right edge (Edge example 3), the outlined section number on the left, and a title that shrinks to fit with the progress line under it; full "KJSIT" outline on the cover | Auditoriums, washed-out projectors | touying-au-community + Edge + Crimson |
 
 Previews: `previews/sheet-<theme>.png` (all slides on one sheet) and `previews/<theme>.pdf`.
 
