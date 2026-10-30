@@ -290,44 +290,73 @@
   )
 })
 
-/// End slide: the logo and message centred over "KJSIT" in outline, scaled
-/// to fill the page width, with a thick Edge bar along the bottom.
+// The end-slide mosaic: rows of faint "KJSIT", every other row shifted half
+// a tile, like bricks.
+#let _mosaic = {
+  let size = 30pt
+  let word = text(
+    font: heading-font,
+    size: size,
+    tracking: .06em,
+    top-edge: "cap-height",
+    bottom-edge: "baseline",
+    fill: paper.transparentize(86%),
+  )[KJSIT]
+  let y = 14pt
+  for row in range(7) {
+    let shift = if calc.odd(row) { -size * 1.9 } else { 0pt }
+    place(top + left, dx: shift - 8pt, dy: y, box(
+      width: 100% + size * 4,
+      repeat(gap: size * .7, word),
+    ))
+    y += size * 1.12 + 6pt
+  }
+}
+
+/// End slide. Top half: the KJSIT mosaic, fading out towards the middle, with
+/// the message centred there. Bottom half: a solid Power Red ribbon with the
+/// white logo centred on it.
 #let ending-slide(config: (:), title: [Thank you], body) = touying-slide-wrapper(
   self => {
     self = utils.merge-dicts(
       self,
       config,
       config-common(freeze-slide-counter: true),
-      config-page(
-        margin: 60pt,
-        header: none,
-        footer: none,
-        // 92% of the page width, since the T's serif reaches past its advance
-        // width. The box spans only the capitals, so they centre on the page
-        // and the J's tail hangs below.
-        background: {
-          place(center + horizon, context {
-            let edges = (top-edge: "cap-height", bottom-edge: "baseline")
-            let width = measure(_outline-name(100pt, ..edges)).width
-            _outline-name(100pt * (page.width * 92% / width), ..edges)
-          })
-          place(bottom + left, edge-bar(length: 100%, thickness: 10pt, tip: 18%))
-        },
-      ),
+      config-page(margin: 0pt, header: none, footer: none, background: none),
     )
-    let content = std.align(center + horizon, {
-      invisible-heading(self.slide-level, title)
-      {
-        set image(height: 72pt)
-        logo-light-on-dark(self, size: 24pt, inset: 10pt)
-      }
-      v(28pt)
-      text(font: heading-font, size: 30pt, fill: paper, title)
-      if body != [] and body != none {
-        v(6pt)
-        text(size: 15pt, fill: soft, body)
-      }
+    let top-half = block(width: 100%, height: 100%, clip: true, {
+      _mosaic
+      // The fade: the mosaic shows fully at both edges and not at all in the
+      // middle, where the message sits.
+      place(top + left, rect(
+        width: 100%,
+        height: 100%,
+        stroke: none,
+        fill: gradient.linear(
+          (canvas.transparentize(100%), 0%),
+          (canvas, 50%),
+          (canvas.transparentize(100%), 100%),
+        ),
+      ))
+      place(center + horizon, block(width: 60%, {
+        set std.align(center)
+        invisible-heading(self.slide-level, title)
+        text(font: heading-font, size: 40pt, fill: paper, title)
+        if body != [] and body != none {
+          v(8pt)
+          text(size: 14pt, fill: soft, body)
+        }
+      }))
     })
+    let bottom-half = block(width: 100%, height: 100%, {
+      rect(width: 100%, height: 100%, stroke: none, fill: power-red)
+      // The white (reverse) logo, which the brand allows on Power Red.
+      place(center + horizon, {
+        set image(height: 76pt)
+        logo-light-on-dark(self, size: 24pt, inset: 10pt)
+      })
+    })
+    let content = grid(rows: (50%, 50%), columns: 100%, top-half, bottom-half)
     touying-slide(self: self, content)
   },
 )

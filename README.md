@@ -14,7 +14,7 @@ Edge. It works well in auditoriums and on projectors that wash out light slides.
 | Agenda | Every section, the current one bright; "KJSIT" in outline top-right; Edge bottom bar and page block |
 | Section | Red rail and step down the right (Edge example 3), the outlined section number on the left, and a title that shrinks to fit, with the progress line under it |
 | Content | Progress line along the top, red tick before the title, section name top-right, Edge bottom bar with the page number in a red block |
-| End | Logo and message over a page-wide outlined "KJSIT", with a thick Edge bottom bar |
+| End | Top half: a faint "KJSIT" mosaic that fades out towards the middle, with "Thank you" centred there. Bottom half: solid Power Red with the white logo centred |
 
 The title, agenda and end slides take their layout from
 [touying-au-community](https://typst.app/universe/package/touying-au-community),
