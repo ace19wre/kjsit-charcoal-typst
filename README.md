@@ -213,6 +213,32 @@ packages from Typst Universe, such as [lilaq](https://typst.app/universe/package
 setting colours. A general rule in code can't restyle them all, and it shouldn't
 try: the right colours depend on what the figure shows. Pick them per figure.
 
+### Search for a package before drawing anything yourself
+
+> [!WARNING]
+> Typst and LaTeX both have mature packages for visuals: charts, diagrams,
+> timelines, Gantt charts, circuits, molecules, trees, sequence diagrams and
+> more. Building one by hand from Typst's basic shapes (`rect`, `line`,
+> `place`, or a bare `cetz` canvas) takes longer, looks worse and is harder to
+> maintain than using a package made for the job. This applies to people and
+> to AI assistants alike; assistants in particular tend to hand-draw from
+> primitives when a package already exists.
+
+Before starting a figure, search in this order:
+
+1. **[Typst Universe](https://typst.app/universe):** the official package
+   index. Search by what you want to make ("timeline", "gantt", "circuit"),
+   not only by package name.
+2. **A web search** (for example, "typst timeline package"). Many Typst
+   packages are only published on GitHub, Codeberg or personal sites. Install
+   one as its README says, usually by placing it in Typst's local package
+   folder and importing it as `@local/<name>:<version>`. Check its licence and
+   when it was last updated.
+3. **[CTAN](https://ctan.org):** the LaTeX package archive, for figures
+   Typst has no good package for. Then use the LaTeX-to-SVG route below.
+
+Draw a figure yourself only when none of these fit.
+
 ### Choosing colours
 
 Ask what the colour *encodes*, then use the first rule that fits:

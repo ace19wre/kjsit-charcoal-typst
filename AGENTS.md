@@ -117,6 +117,25 @@ workflow:
   preview script pins it with `--creation-timestamp`, so rebuilds are
   reproducible.
 
+## Figures: search before you build
+
+Typst and LaTeX both have mature visualisation packages. Before implementing
+any visual element from primitives (`rect`, `line`, `place`, a bare `cetz`
+canvas), whether in the theme or in a deck, search for a package that already
+does it:
+
+1. **Typst Universe** (https://typst.app/universe), searched by what the figure
+   is, not only by name.
+2. **A web search.** Many Typst packages are self-hosted on GitHub, Codeberg or
+   personal sites, and are installed as `@local/<name>:<version>`.
+3. **CTAN** (https://ctan.org) for LaTeX packages, used through the README's
+   LaTeX-to-SVG route.
+
+Don't rely on memory for package names, versions or APIs: confirm them on the
+package's page or README before using them. Tell the owner what you found and
+why you chose it, or why nothing fit. Draw from primitives only as a last
+resort.
+
 ## LaTeX figures
 
 The README's LaTeX-to-SVG recipe was tested with TinyTeX (TeX Live 2026) and
