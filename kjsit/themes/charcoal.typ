@@ -189,8 +189,10 @@
         footer: none,
         background: {
           if seal != none {
-            place(right + horizon, dx: -48pt, {
-              set image(height: 440pt)
+            // Sized for 16:9 (440pt on an 841.89pt-wide page) and scaled with
+            // the page width, so other aspect ratios keep the same proportions.
+            place(right + horizon, dx: -48pt, context {
+              set image(height: 440pt * (page.width / 841.89pt))
               seal
             })
           }
