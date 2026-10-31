@@ -17,10 +17,10 @@ and the end slide's red half) look the same in both.
 
 | Slide | Look |
 |---|---|
-| Title | Logos on top, title on the left with a short Edge rule, a faint seal at the right, and the small Edge L in the bottom-left corner |
-| Agenda | Every section, the current one bright; "KJSIT" in outline top-right; Edge bottom bar and page block |
-| Section | Red rail and step down the right (Edge example 3), the outlined section number on the left, and a title that shrinks to fit, with the progress line under it |
-| Content | Progress line along the top, red tick before the title (long titles shrink to stay within two lines), section name top-right, Edge bottom bar with the page number in a red block |
+| Title | Logos on top, title on the left with a short Edge rule, a faint seal at the right, and the small Edge L in the bottom-left corner. Optional course and module lines for lectures |
+| Agenda | Every section, the current one bright; "KJSIT" in outline top-right; Edge bottom bar and page block. Optional heading, section numbers and duration |
+| Section | Red rail and step down the right (Edge example 3), the outlined section number ("01", or "1.1" with numbering) on the left, and a title that shrinks to fit, with the progress line under it |
+| Content | Progress line along the top, red tick before the title (long titles shrink to stay within two lines), the section's short name or number top-right, Edge bottom bar with the page number in a red block |
 | End | Top half: a faint "KJSIT" mosaic that fades out towards the middle, with "Thank you" centred there. Bottom half: solid Power Red with the white logo centred |
 
 The title, agenda and end slides take their layout from
@@ -81,7 +81,7 @@ Slides: `title-slide`, `agenda-slide`, `slide`, `new-section-slide` (automatic o
 
 ### Extra info keys
 
-- `department`, and `short-title` (for the footer).
+- `department`, and `short-title` (for the footer; defaults to `title`).
 - `institution`: shown on its own line under the department, so it can include
   the location ("K. J. Somaiya Institute of Technology, Sion, Mumbai-22"). Left
   out when not set.
@@ -186,7 +186,8 @@ behind the title. The brand guidelines ask that the logo isn't altered or given
 effects, so get them approved before using them in an official deck. Leave
 `cover-seal` / `cover-seal-dark` out and the title slide simply has no seal.
 
-The identity always sits top-left or bottom-left, on a solid colour.
+The identity sits top-left on the title slide and centred on the solid red half
+of the end slide, always on a solid colour.
 
 ## Brand components
 
@@ -320,13 +321,31 @@ Keep the `.tex` sources next to the SVGs, so figures can be regenerated.
 
 ```
 kjsit/
-  lib.typ              entry point (re-exports Touying + brand + theme)
-  brand.typ            palette, fonts, Edge pieces, shared styling
-  themes/charcoal.typ  the theme
-assets/                official logos and their white and faint copies
-demo-charcoal.typ      demo deck, dark
-demo-charcoal-light.typ  demo deck, light
-demo-lecture.typ       lecture demo deck
-demo-content.typ       the demo slides
-previews/              rendered demos
+  lib.typ                  entry point: re-exports Touying, brand.typ and the theme
+  brand.typ                palette, fonts, Edge pieces, shared styling and helpers
+  themes/kjsit.typ         theme index, imported as `kjsit.charcoal`
+  themes/charcoal.typ      the theme
+assets/                    official logos, plus their white and faint copies
+demo-charcoal.typ          project-review demo, dark
+demo-charcoal-light.typ    project-review demo, light
+demo-content.typ           slides shared by the two project-review demos
+demo-lecture.typ           lecture demo
+previews/                  rendered demos: one PDF and one contact sheet each
+tools/build-previews.py    rebuilds previews/
+AGENTS.md                  notes for AI coding agents working on the theme
 ```
+
+The demos sit at the top level because Typst only reads files under the
+compiled file's folder unless you pass `--root`.
+
+### Rebuilding the previews
+
+After changing the theme or a demo, run:
+
+```bash
+python tools/build-previews.py
+```
+
+It needs the `typst` CLI (0.15+) and Pillow (`pip install pillow`). Rebuilding
+unchanged sources gives byte-identical files, so `git status` shows exactly
+which previews a change affected.
