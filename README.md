@@ -205,13 +205,16 @@ Pass them into each package's own colour options.
 
 Some figures have mature LaTeX tools and no Typst equivalent (specialised
 `pgfplots` plots, `circuitikz` circuits, `chemfig` molecules, `tikz-cd`
-diagrams). Draw them in LaTeX, convert them to SVG and embed the SVG:
+diagrams). Draw them in LaTeX, convert them to SVG and embed the SVG. This
+recipe is tested with TeX Live 2026 and dvisvgm 3.6:
 
 ```latex
 % figures/circuit.tex
-\documentclass[border=2pt]{standalone}
+\documentclass[dvisvgm,border=2pt]{standalone}
 \usepackage{circuitikz}
+\providecommand\ink{black}   % line and text colour; overridden for dark slides
 \begin{document}
+\color{\ink}
 \begin{circuitikz} ... \end{circuitikz}
 \end{document}
 ```
@@ -225,16 +228,36 @@ dvisvgm --no-fonts circuit.dvi -o figures/circuit.svg
 #image("figures/circuit.svg", width: 70%)
 ```
 
-- `standalone` crops the page to the drawing, so the SVG has no margins.
-- `--no-fonts` turns text into outlines, so the SVG looks the same without the
-  LaTeX fonts installed. The figure's text will be in Computer Modern, which
-  matches the theme's maths.
-- The same colour rules apply. Define brand colours with `xcolor`
-  (`\definecolor{powerred}{HTML}{B7202E}`) when a figure uses them, and use
-  `pgfplots` colormaps (`colormap/viridis`) for continuous data.
-- Leave the background transparent, and don't hard-code black text if the
-  figure goes on the dark variant.
-- Keep the `.tex` sources next to the SVGs, so figures can be regenerated.
+- **`dvisvgm` class option:** required. Without it, TikZ and pgfplots write
+  PostScript that dvisvgm can't fully convert. Gradients such as a pgfplots
+  colour bar come out empty, without any error.
+- **`standalone`:** crops the page to the drawing, so the SVG has no margins.
+- **`--no-fonts`:** turns text into outlines, so the SVG looks the same without
+  the LaTeX fonts installed. The figure's text will be in Computer Modern,
+  which matches the theme's maths.
+
+**For the dark variant**, black lines and text vanish on Dark Gray. Build a
+second copy with white ink from the same source, and embed the one that matches
+the deck:
+
+```bash
+latex -jobname=circuit-dark "\def\ink{white}\input{figures/circuit.tex}"
+dvisvgm --no-fonts circuit-dark.dvi -o figures/circuit-dark.svg
+```
+
+`\color{\ink}` sets the default colour, so lines, labels and pgfplots axes all
+follow it. Anything a package colours itself doesn't follow it. For example,
+circuitikz fills open terminals white, so on white ink they show as solid dots.
+Look at both copies, and set those colours explicitly where it matters.
+
+**Colour:** the same rules as above apply.
+- Define brand colours with `xcolor` (`\definecolor{powerred}{HTML}{B7202E}`)
+  when a figure uses them.
+- Use `pgfplots` colormaps (`colormap/viridis`) for continuous data. Data
+  colours stay the same in both copies; only the ink changes.
+- Leave the background transparent.
+
+Keep the `.tex` sources next to the SVGs, so figures can be regenerated.
 
 ## Layout
 
