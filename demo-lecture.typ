@@ -28,7 +28,7 @@
 
 #agenda-slide(header: [Module 1 – Content], duration: [4 hours])
 
-= Introduction to Neural Networks; Shallow Neural Networks
+= Introduction to Neural Networks; Shallow Neural Networks <sec:neural-networks>
 
 == The artificial neuron
 
@@ -36,7 +36,7 @@
 - An activation function adds non-linearity: $a = sigma(z)$
 - A shallow network has one hidden layer between input and output
 
-= Deep Neural Networks; Recurrent Neural Networks; Reinforcement Learning
+= Deep Neural Networks; Recurrent Neural Networks; Reinforcement Learning <sec:deep-and-recurrent-networks>
 
 == Going deeper
 
@@ -44,7 +44,7 @@
 - Recurrent networks reuse weights across time steps for sequences
 - Reinforcement learning: an agent learns from rewards, not labels
 
-= Successful Application Examples; Fundamental Principles and Techniques of Deep Learning and Reinforcement Learning
+= Successful Application Examples; Fundamental Principles and Techniques of Deep Learning and Reinforcement Learning <sec:applications-and-principles>
 
 == Where it works
 

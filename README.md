@@ -20,7 +20,7 @@ and the end slide's red half) look the same in both.
 | Title | Logos on top, title on the left with a short Edge rule, a faint seal at the right, and the small Edge L in the bottom-left corner |
 | Agenda | Every section, the current one bright; "KJSIT" in outline top-right; Edge bottom bar and page block |
 | Section | Red rail and step down the right (Edge example 3), the outlined section number on the left, and a title that shrinks to fit, with the progress line under it |
-| Content | Progress line along the top, red tick before the title, section name top-right, Edge bottom bar with the page number in a red block |
+| Content | Progress line along the top, red tick before the title (long titles shrink to stay within two lines), section name top-right, Edge bottom bar with the page number in a red block |
 | End | Top half: a faint "KJSIT" mosaic that fades out towards the middle, with "Thank you" centred there. Bottom half: solid Power Red with the white logo centred |
 
 The title, agenda and end slides take their layout from
@@ -130,9 +130,24 @@ the course context, and each disappears when missing or blank:
   style, and `duration` adds a line under the list. Both are optional; without
   them the agenda looks as before.
 - **Syllabus-length topics:** use one `=` section per syllabus item. Long names
-  shrink to fit on section slides and wrap on the agenda.
+  shrink to fit on section slides and wrap on the agenda. Give each one a short
+  name for the corner of content slides (see "Section names" below).
 
 See `demo-lecture.typ` for a full example.
+
+### Section names on content slides
+
+The top-right corner of a content slide shows where you are:
+
+| Section heading | With `section-numbering` | Without |
+|---|---|---|
+| `= Introduction to Neural Networks; Shallow Neural Networks <sec:neural-networks>` | 1.1 · NEURAL NETWORKS | NEURAL NETWORKS |
+| `= Introduction to Neural Networks; Shallow Neural Networks` (no label) | 1.1 | the full name |
+
+The label after the heading gives the short name: the part after `sec:`, with
+hyphens turned into spaces. Agenda and section slides still show the full name.
+Use a label whenever a section name is long, or the full name will crowd the
+slide title.
 
 ### Handy options
 

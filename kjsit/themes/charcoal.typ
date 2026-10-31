@@ -95,6 +95,36 @@
   )),
 ))
 
+// The label for section `n` from the theme's `section-numbering`: a numbering
+// pattern ("1.") or a function (`n => [1.#n]`), or none for no label.
+#let _section-label(self, n) = {
+  let f = self.store.section-numbering
+  if f == none { none } else if type(f) == str { numbering(f, n) } else { f(n) }
+}
+
+// Content-slide title sizes to try, largest first: a long title shrinks to
+// stay within two lines at the full size, so it can't push off the top.
+#let _slide-title-sizes = (28pt, 24pt, 21pt, 18pt)
+
+// What the top-right corner of a content slide shows for the current section:
+// - a label on the section heading (`= Long name <sec:neural-networks>`)
+//   gives a short name, after the number when numbering is on;
+// - otherwise the number when numbering is on;
+// - otherwise the full section name.
+#let _section-corner(self) = context {
+  let section = utils.current-heading(level: 1)
+  if section == none { return }
+  let number = _section-label(self, section-index())
+  if section.has("label") {
+    let short = utils.short-heading(self: self, section)
+    if number != none [#number#h(.5em)·#h(.5em)#short] else { short }
+  } else if number != none {
+    number
+  } else {
+    section.body
+  }
+}
+
 #let slide(
   title: auto,
   config: (:),
@@ -118,13 +148,20 @@
       column-gutter: 12pt,
       align: horizon,
       edge-tick(height: 26pt, width: 5pt, fill: pal.accent),
-      text(font: heading-font, size: 28pt, fill: pal.ink, utils.call-or-display(
-        self,
-        self.store.title,
-      )),
-      text(size: 10pt, fill: pal.soft, tracking: .08em, upper(
-        utils.display-current-heading(level: 1, numbered: false),
-      )),
+      layout(region => {
+        let title = utils.call-or-display(self, self.store.title)
+        let at(size) = text(font: heading-font, size: size, fill: pal.ink, title)
+        // Two lines at the full size is the most the header has room for.
+        let limit = measure(block(
+          width: region.width,
+          text(font: heading-font, size: 28pt)[x #linebreak() x],
+        )).height
+        let size = _slide-title-sizes.find(size => (
+          measure(block(width: region.width, at(size))).height <= limit
+        ))
+        at(if size == none { _slide-title-sizes.last() } else { size })
+      }),
+      text(size: 10pt, fill: pal.soft, tracking: .08em, upper(_section-corner(self))),
     ))
   }
   let footer(self) = {
@@ -274,12 +311,6 @@
 // title may overflow rather than become unreadable.
 #let _title-sizes = (44pt, 40pt, 36pt, 32pt, 28pt, 24pt, 20pt)
 
-// The label for section `n` from the theme's `section-numbering`: a numbering
-// pattern ("1.") or a function (`n => [1.#n]`), or none for no label.
-#let _section-label(self, n) = {
-  let f = self.store.section-numbering
-  if f == none { none } else if type(f) == str { numbering(f, n) } else { f(n) }
-}
 
 #let _section-head(pal, eyebrow, title, size, line, hyphenate: false) = {
   text(size: 14pt, fill: pal.accent, tracking: .14em, upper(eyebrow))
