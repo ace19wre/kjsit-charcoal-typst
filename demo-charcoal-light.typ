@@ -9,6 +9,7 @@
     author: ("Student One", "Student Two", "Student Three"),
     department: [Department of Computer Engineering],
     date: datetime(year: 2026, month: 10, day: 31),
+    guide: [Prof. A. B. Name],
     logo: image("assets/kjsit-print.svg"),
     logo-light: image("assets/kjsit-print-white.svg"),
     trust-logo: image("assets/Trust.svg"),
@@ -19,7 +20,7 @@
   ),
 )
 
-#title-slide(extra: [Guide: Prof. A. B. Name])
+#title-slide()
 
 #agenda-slide()
 

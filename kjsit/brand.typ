@@ -192,9 +192,19 @@
 // ---------------------------------------------------------------------------
 
 /// Normalise `info.author` / `info.authors` into an array.
+/// Whether an info value is missing or blank: `none`, `""`, `[]` or spaces.
+#let is-blank(x) = {
+  if x == none { return true }
+  let s = if type(x) == str { x } else { utils.markup-text(x) }
+  s == none or s.trim() == ""
+}
+
+/// Normalise `info.author` / `info.authors` into an array, dropping blank
+/// names.
 #let authors-of(info) = {
   let a = info.at("authors", default: info.at("author", default: none))
-  if a == none { () } else if type(a) == array { a } else { (a,) }
+  let list = if a == none { () } else if type(a) == array { a } else { (a,) }
+  list.filter(x => not is-blank(x))
 }
 
 /// Short title for footers.

@@ -174,7 +174,8 @@
 /// Title slide, with the small L of Edge example 2 in the bottom-left corner.
 /// A faint seal sits at the right when `config-info` has `cover-seal` (dark;
 /// the demo uses `assets/favicon-ghost.svg`) or `cover-seal-dark` (light;
-/// `assets/favicon-ghost-dark.svg`).
+/// `assets/favicon-ghost-dark.svg`). `config-info(guide: [..])` adds
+/// "Guide: .." to the details line; it is left out when missing or blank.
 #let title-slide(config: (:), extra: none, ..args) = touying-slide-wrapper(
   self => {
     let pal = _pal(self)
@@ -215,13 +216,18 @@
         v(24pt)
         edge-bar(length: 56pt, thickness: 5pt, tip: 40%)
         v(24pt)
+        // Blank names are dropped, and with none left the line goes too.
+        let people = authors-of(info)
         set text(size: 15pt, fill: pal.ink)
-        authors-of(info).join([ #h(.4em)·#h(.4em) ])
+        people.join([ #h(.4em)·#h(.4em) ])
         set text(size: 12pt, fill: pal.soft)
-        linebreak()
+        if people.len() > 0 { linebreak() }
+        // A blank guide counts as missing.
+        let guide = info.at("guide", default: none)
         (
           info.at("department", default: none),
           if info.date != none { utils.display-info-date(self) },
+          if not is-blank(guide) [Guide: #guide],
           extra,
         )
           .filter(x => x != none)
@@ -494,6 +500,23 @@
   body,
 ) = {
   assert(variant in _palettes, message: "variant must be \"dark\" or \"light\"")
+  // Touying copies `author` into the PDF metadata and fails on blank content
+  // such as `author: []`, so blank names are cleared from `config-info` first.
+  let clean(cfg) = {
+    if type(cfg) != dictionary or "info" not in cfg { return cfg }
+    let info = cfg.info
+    for key in ("author", "authors") {
+      if key not in info { continue }
+      let a = info.at(key)
+      if type(a) == array {
+        info.insert(key, a.filter(x => not is-blank(x)))
+      } else if is-blank(a) {
+        let _ = info.remove(key)
+      }
+    }
+    cfg.info = info
+    cfg
+  }
   let pal = _palettes.at(variant)
   show: touying-slides.with(
     config-page(
@@ -522,7 +545,8 @@
     ),
     config-info(institution: [K J Somaiya Institute of Technology]),
     config-store(align: align, title: title, variant: variant, show-date: show-date),
-    ..args,
+    ..args.pos().map(clean),
+    ..args.named(),
   )
   body
 }

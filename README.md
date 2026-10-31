@@ -43,9 +43,10 @@ Copy the `kjsit/` and `assets/` folders next to your `.typ` file, then:
   config-info(
     title: [Plant Disease Detection from Leaf Images],
     subtitle: [Final year project review],
-    author: ("Student One", "Student Two"),   // strings, not [content]
+    author: ("Student One", "Student Two"),   // strings; blank names are dropped
     department: [Department of Computer Engineering],
     date: datetime.today(),
+    guide: [Prof. A. B. Name],                 // optional; left out when blank
     logo: image("assets/kjsit-print.svg"),     // see "Logos" below
     logo-light: image("assets/kjsit-print-white.svg"),
     trust-logo: image("assets/Trust.svg"),
@@ -56,7 +57,7 @@ Copy the `kjsit/` and `assets/` folders next to your `.typ` file, then:
   ),
 )
 
-#title-slide(extra: [Guide: Prof. A. B. Name])
+#title-slide()
 #agenda-slide()
 
 = Introduction        // section: gets a section slide
@@ -79,8 +80,17 @@ Slides: `title-slide`, `agenda-slide`, `slide`, `new-section-slide` (automatic o
 
 ### Extra info keys
 
-`department`, `institution` (defaults to the institute name) and `short-title`
-(for the footer).
+- `department`, `institution` (defaults to the institute name) and `short-title`
+  (for the footer).
+- `guide`: shown on the title slide as "Guide: …". When it's missing or blank
+  (`[]`, `""`, spaces), the label disappears too, so a template can keep
+  `guide: []`.
+- `author`: one name or an array of names. Blank names (and their "·") are
+  dropped, and when none are left the authors line disappears, so a template
+  can keep `author: ("", "", "")` for students to fill in. Use strings for
+  several names: Touying copies them into the PDF's metadata.
+- `#title-slide(extra: [..])` appends any other text to the title slide's
+  details line.
 
 ### Handy options
 
