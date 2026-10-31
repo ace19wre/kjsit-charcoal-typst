@@ -27,9 +27,9 @@ The title, agenda and end slides take their layout from
 [touying-au-community](https://typst.app/universe/package/touying-au-community),
 and the progress line from Touying's University theme.
 
-Previews: `previews/charcoal.pdf` and `previews/charcoal-light.pdf`, plus
-`previews/sheet-charcoal.png` and `previews/sheet-charcoal-light.png` (all slides
-on one sheet).
+Previews: `previews/charcoal.pdf` and `previews/charcoal-light.pdf` (a project
+review), `previews/lecture.pdf` (a course lecture), and a `previews/sheet-*.png`
+for each (all slides on one sheet).
 
 ## Quick start
 
@@ -71,17 +71,20 @@ Copy the `kjsit/` and `assets/` folders next to your `.typ` file, then:
 ```
 
 Compile with `typst compile deck.typ` or `typst watch deck.typ`. The full demos
-are `demo-charcoal.typ` (dark) and `demo-charcoal-light.typ` (light); their slides
-live in `demo-content.typ`. Passing every logo slot lets one file switch variants
-by changing `variant` alone.
+are `demo-charcoal.typ` (dark) and `demo-charcoal-light.typ` (light), whose slides
+live in `demo-content.typ`, and `demo-lecture.typ` (see "Lectures" below).
+Passing every logo slot lets one file switch variants by changing `variant`
+alone.
 
 Slides: `title-slide`, `agenda-slide`, `slide`, `new-section-slide` (automatic on
 `=`), `focus-slide` and `ending-slide`.
 
 ### Extra info keys
 
-- `department`, `institution` (defaults to the institute name) and `short-title`
-  (for the footer).
+- `department`, and `short-title` (for the footer).
+- `institution`: shown on its own line under the department, so it can include
+  the location ("K. J. Somaiya Institute of Technology, Sion, Mumbai-22"). Left
+  out when not set.
 - `guide`: shown on the title slide as "Guide: …". When it's missing or blank
   (`[]`, `""`, spaces), the label disappears too, so a template can keep
   `guide: []`.
@@ -91,6 +94,45 @@ Slides: `title-slide`, `agenda-slide`, `slide`, `new-section-slide` (automatic o
   several names: Touying copies them into the PDF's metadata.
 - `#title-slide(extra: [..])` appends any other text to the title slide's
   details line.
+
+### Lectures
+
+The same theme works for course lectures. Optional title-slide fields carry
+the course context, and each disappears when missing or blank:
+
+```typst
+#show: charcoal-theme.with(
+  section-numbering: n => [1.#n],          // sections become 1.1, 1.2, ...
+  config-info(
+    programme: [B.Tech. · Final Year · Sem VII],
+    course: [Deep and Reinforcement Learning],
+    course-code: [AIC702],
+    module: [Module 1],
+    title: [Foundation of Deep Learning],
+    author: "Prof. A. B. Name",
+    designation: [Asst. Professor],
+    department: [Dept. of Artificial Intelligence and Data Science],
+    institution: [K. J. Somaiya Institute of Technology, Sion, Mumbai-22],
+    short-title: [AIC702 · Module 1],
+    ..
+  ),
+)
+
+#title-slide()
+#agenda-slide(header: [Module 1 – Content], duration: [4 hours])
+```
+
+- **Title slide:** `programme`, then `course` · `course-code`, sit above the
+  title; `module` sits just above it in red; `designation` follows the name.
+- **`section-numbering`:** a function or a numbering pattern (`"1."`). It
+  numbers the agenda's topics and replaces "01" with "1.1" on section slides.
+- **`agenda-slide`:** `header` adds a visible heading in the content-slide title
+  style, and `duration` adds a line under the list. Both are optional; without
+  them the agenda looks as before.
+- **Syllabus-length topics:** use one `=` section per syllabus item. Long names
+  shrink to fit on section slides and wrap on the agenda.
+
+See `demo-lecture.typ` for a full example.
 
 ### Handy options
 
@@ -269,6 +311,7 @@ kjsit/
 assets/                official logos and their white and faint copies
 demo-charcoal.typ      demo deck, dark
 demo-charcoal-light.typ  demo deck, light
+demo-lecture.typ       lecture demo deck
 demo-content.typ       the demo slides
 previews/              rendered demos
 ```

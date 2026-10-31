@@ -203,11 +203,34 @@
       ),
     )
     let info = self.info + args.named()
+    // Optional fields; blank values count as missing.
+    let field(key) = {
+      let v = info.at(key, default: none)
+      if is-blank(v) { none } else { v }
+    }
+    let sep = [ #h(.4em)·#h(.4em) ]
+    let course = (field("course"), field("course-code")).filter(x => x != none)
     let body = grid(
       rows: (auto, 1fr),
       // Identity top left, Trust mark top right.
       cover-logos(self, height: 42pt, dark: _is-dark(self)),
       std.align(horizon, block(width: 64%, {
+        // Lecture context above the title: programme, then course and code.
+        if field("programme") != none or course.len() > 0 {
+          block(spacing: 0pt, {
+            set par(leading: .5em)
+            if field("programme") != none {
+              text(size: 13pt, fill: pal.soft, tracking: .1em, upper(field("programme")))
+              if course.len() > 0 { linebreak() }
+            }
+            if course.len() > 0 { text(size: 18pt, fill: pal.soft, course.join(sep)) }
+          })
+          v(20pt)
+        }
+        if field("module") != none {
+          block(spacing: 0pt, text(size: 14pt, fill: pal.accent, tracking: .14em, upper(field("module"))))
+          v(8pt)
+        }
         text(font: heading-font, size: 40pt, fill: pal.ink, info.title)
         if info.subtitle != none {
           v(8pt)
@@ -220,6 +243,10 @@
         let people = authors-of(info)
         set text(size: 15pt, fill: pal.ink)
         people.join([ #h(.4em)·#h(.4em) ])
+        // A designation follows the names: "Name · Asst. Professor".
+        if field("designation") != none and people.len() > 0 {
+          text(fill: pal.soft)[#sep#field("designation")]
+        }
         set text(size: 12pt, fill: pal.soft)
         if people.len() > 0 { linebreak() }
         // A blank guide counts as missing.
@@ -232,6 +259,11 @@
         )
           .filter(x => x != none)
           .join([ #h(.4em)·#h(.4em) ])
+        // The institution gets its own line: with a location it is long.
+        if field("institution") != none {
+          linebreak()
+          field("institution")
+        }
       })),
     )
     touying-slide(self: self, body)
@@ -241,6 +273,13 @@
 // Section slide title sizes to try, largest first. Below the last one the
 // title may overflow rather than become unreadable.
 #let _title-sizes = (44pt, 40pt, 36pt, 32pt, 28pt, 24pt, 20pt)
+
+// The label for section `n` from the theme's `section-numbering`: a numbering
+// pattern ("1.") or a function (`n => [1.#n]`), or none for no label.
+#let _section-label(self, n) = {
+  let f = self.store.section-numbering
+  if f == none { none } else if type(f) == str { numbering(f, n) } else { f(n) }
+}
 
 #let _section-head(pal, eyebrow, title, size, line, hyphenate: false) = {
   text(size: 14pt, fill: pal.accent, tracking: .14em, upper(eyebrow))
@@ -316,7 +355,9 @@
           bottom-edge: "descender",
           fill: rgb(0, 0, 0, 0),
           stroke: 1pt + pal.outline,
-          section-number(),
+          if self.store.section-numbering == none { section-number() } else {
+            context _section-label(self, section-index())
+          },
         ),
         _fit-head(pal, level),
       ))
@@ -425,7 +466,11 @@
 /// bright and the rest faded. "KJSIT" sits in the top-right corner, in the
 /// 40% of the width the list never uses. The bottom bar and page block match
 /// the content slides.
-#let agenda-slide(config: (:), title: [Agenda]) = touying-slide-wrapper(self => {
+///
+/// - header (content, none): a visible heading, such as "Module 1 – Content".
+/// - duration (content, none): shown under the list, such as `[4 hours]`.
+/// Sections are numbered when the theme has `section-numbering`.
+#let agenda-slide(config: (:), title: [Agenda], header: none, duration: none) = touying-slide-wrapper(self => {
   let pal = _pal(self)
   self = utils.merge-dicts(
     self,
@@ -445,17 +490,41 @@
     let current = calc.max(section-index(), 1)
     // Lines within an item sit closer than the items themselves, so a wrapped
     // name still reads as one entry.
-    let items(size) = block(width: 55%, stack(
-      spacing: size * .55,
-      ..sections
-        .enumerate()
-        .map(((i, s)) => block(par(leading: .3em, link(s.location(), text(
-          font: heading-font,
-          size: size,
-          fill: if i + 1 == current { pal.ink } else { pal.faded },
-          s.body,
-        ))))),
-    ))
+    let name(i, s, size) = block(par(leading: .3em, link(s.location(), text(
+      font: heading-font,
+      size: size,
+      fill: if i + 1 == current { pal.ink } else { pal.faded },
+      s.body,
+    ))))
+    let items(size) = block(width: 55%, {
+      if self.store.section-numbering == none {
+        stack(spacing: size * .55, ..sections.enumerate().map(((i, s)) => name(i, s, size)))
+      } else {
+        // Numbers in their own column, so wrapped names stay aligned.
+        grid(
+          columns: (auto, 1fr),
+          align: top,
+          column-gutter: size * .6,
+          row-gutter: size * .55,
+          ..sections
+            .enumerate()
+            .map(((i, s)) => (
+              text(
+                font: heading-font,
+                size: size,
+                fill: if i + 1 == current { pal.accent } else { pal.faded },
+                _section-label(self, i + 1),
+              ),
+              name(i, s, size),
+            ))
+            .flatten(),
+        )
+      }
+      if not is-blank(duration) {
+        v(size * .9)
+        text(size: 13pt, fill: pal.soft, tracking: .12em, upper[Duration#h(.5em)·#h(.5em)#duration])
+      }
+    })
     layout(region => {
       let size = _agenda-sizes.find(size => (
         measure(width: region.width, items(size)).height <= region.height
@@ -467,9 +536,25 @@
   // The full-height grid row gives the list a bounded height to fit and
   // centre in.
   let content = {
-    invisible-heading(self.slide-level, title)
+    invisible-heading(self.slide-level, if header != none { header } else { title })
     place(top + right, _outline-name(pal, 130pt, bottom-edge: "descender"))
-    grid(rows: 100%, columns: 100%, align: horizon, list)
+    if header == none {
+      grid(rows: 100%, columns: 100%, align: horizon, list)
+    } else {
+      // The heading in the content-slide title style, the list below it.
+      grid(
+        rows: (auto, 1fr),
+        columns: 100%,
+        block(width: 55%, grid(
+          columns: (auto, 1fr),
+          column-gutter: 12pt,
+          align: horizon,
+          edge-tick(height: 26pt, width: 5pt, fill: pal.accent),
+          text(font: heading-font, size: 28pt, fill: pal.ink, header),
+        )),
+        std.align(horizon, list),
+      )
+    }
   }
   touying-slide(self: self, content)
 })
@@ -496,6 +581,7 @@
   title: self => utils.display-current-heading(depth: self.slide-level),
   variant: "dark",
   show-date: false,
+  section-numbering: none,
   ..args,
   body,
 ) = {
@@ -543,8 +629,13 @@
       neutral-lightest: pal.canvas,
       neutral-darkest: pal.ink,
     ),
-    config-info(institution: [K J Somaiya Institute of Technology]),
-    config-store(align: align, title: title, variant: variant, show-date: show-date),
+    config-store(
+      align: align,
+      title: title,
+      variant: variant,
+      show-date: show-date,
+      section-numbering: section-numbering,
+    ),
     ..args.pos().map(clean),
     ..args.named(),
   )
