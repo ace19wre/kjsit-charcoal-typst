@@ -15,13 +15,13 @@ Charcoal comes in two variants that share every layout:
 The red pieces (Edge bars, page-number blocks, section rail, the red focus slide
 and the end slide's red half) look the same in both.
 
-| Slide | Look |
-|---|---|
-| Title | Logos on top, title on the left with a short Edge rule, a faint seal at the right, and the small Edge L in the bottom-left corner. Optional course and module lines for lectures |
-| Agenda | Every section, the current one bright; "KJSIT" in outline top-right; Edge bottom bar and page block. Optional heading, section numbers and duration |
-| Section | Red rail and step down the right (Edge example 3), the outlined section number ("01", or "1.1" with numbering) on the left, and a title that shrinks to fit, with the progress line under it |
+| Slide   | Look                                                                                                                                                                                                    |
+|---------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Title   | Logos on top, title on the left with a short Edge rule, a faint seal at the right, and the small Edge L in the bottom-left corner. Optional course and module lines for lectures                        |
+| Agenda  | Every section, the current one bright; "KJSIT" in outline top-right; Edge bottom bar and page block. Optional heading, section numbers and duration                                                     |
+| Section | Red rail and step down the right (Edge example 3), the outlined section number ("01", or "1.1" with numbering) on the left, and a title that shrinks to fit, with the progress line under it            |
 | Content | Progress line along the top, red tick before the title (long titles shrink to stay within two lines), the section's short name or number top-right, Edge bottom bar with the page number in a red block |
-| End | Top half: a faint "KJSIT" mosaic that fades out towards the middle, with "Thank you" centred there. Bottom half: solid Power Red with the white logo centred |
+| End     | Top half: a faint "KJSIT" mosaic that fades out towards the middle, with "Thank you" centred there. Bottom half: solid Power Red with the white logo centred                                            |
 
 The title, agenda and end slides take their layout from
 [touying-au-community](https://typst.app/universe/package/touying-au-community),
@@ -163,15 +163,15 @@ slide title.
 The official artwork is in `assets/`. The theme only places it; it never
 recolours or redraws it. Pass it through `config-info`. Every slot is optional:
 
-| Key | File | Where it appears |
-|---|---|---|
-| `logo` | `kjsit-print.svg` (Somaiya Vidyavihar + KJSIT lockup) | Light: title slide top-left. Dark: used on a white patch when `logo-light` is missing |
-| `logo-light` | `kjsit-print-white.svg` (the brand's all-white "reverse identity") | Dark: title slide top-left. Both: the end slide's red half |
-| `trust-logo` | `Trust.svg` (Somaiya Trust) | Title slide top-right |
-| `seal` | `favicon.svg` (seal only) | Light: footers |
-| `seal-light` | `favicon-white.svg` (white seal) | Dark: footers |
-| `cover-seal` | `favicon-ghost.svg` (white seal at 7% opacity) | Dark: title slide, large at the right |
-| `cover-seal-dark` | `favicon-ghost-dark.svg` (black seal at 20% opacity) | Light: title slide, large at the right |
+| Key               | File                                                               | Where it appears                                                                      |
+|-------------------|--------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+| `logo`            | `kjsit-print.svg` (Somaiya Vidyavihar + KJSIT lockup)              | Light: title slide top-left. Dark: used on a white patch when `logo-light` is missing |
+| `logo-light`      | `kjsit-print-white.svg` (the brand's all-white "reverse identity") | Dark: title slide top-left. Both: the end slide's red half                            |
+| `trust-logo`      | `Trust.svg` (Somaiya Trust)                                        | Title slide top-right                                                                 |
+| `seal`            | `favicon.svg` (seal only)                                          | Light: footers                                                                        |
+| `seal-light`      | `favicon-white.svg` (white seal)                                   | Dark: footers                                                                         |
+| `cover-seal`      | `favicon-ghost.svg` (white seal at 7% opacity)                     | Dark: title slide, large at the right                                                 |
+| `cover-seal-dark` | `favicon-ghost-dark.svg` (black seal at 20% opacity)               | Light: title slide, large at the right                                                |
 
 The footers use the seal because the full logo is unreadable at footer size.
 

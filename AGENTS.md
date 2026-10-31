@@ -7,7 +7,7 @@ for what the theme does and how decks use it.
 
 Charcoal is a presentation theme for K J Somaiya Institute of Technology
 (KJSIT). It is built on Touying 0.8.0, needs Typst 0.15+, and comes in a dark
-variant (the default) and a light one. Colours, type and "The Edge" graphic
+variant (the default) and a light one. Colours, type, and "The Edge" graphic
 device follow the Somaiya Brand Centre
 (https://brand.somaiya.edu.in/en/design-centre). It serves two kinds of deck:
 project reviews (`demo-charcoal*.typ`) and course lectures (`demo-lecture.typ`).
@@ -16,7 +16,7 @@ project reviews (`demo-charcoal*.typ`) and course lectures (`demo-lecture.typ`).
 
 - `kjsit/brand.typ`: brand primitives with no layout. It holds the palette, the
   fonts, `edge-bar` and `edge-tick`, the logo helpers, `brand-init` (text,
-  list, table and code styling for both variants), `callout`, and info helpers
+  list, table, and code styling for both variants), `callout`, and info helpers
   such as `is-blank`, `authors-of`, `section-index` and `slide-count`.
 - `kjsit/themes/charcoal.typ`: the theme.
   - **Colours:** `_palettes` holds one entry per variant, and every colour in
@@ -46,7 +46,7 @@ Pillow is needed for the preview script. Run commands from the repository root.
 ## Brand rules
 
 - **Palette:** the primary palette is Power Red `#B7202E`, Vitality Red
-  `#ED1C24`, Cool Gray and Dark Gray. The secondary palette (`chart-colors`) is
+  `#ED1C24`, Cool Gray, and Dark Gray. The secondary palette (`chart-colors`) is
   for charts and infographics only.
 - **Type:** Marcellus for headings, never bold; it has one weight. Fira Sans for
   body text.
@@ -109,7 +109,7 @@ workflow:
 - **To resize an image a deck passes in,** use `set image(height: ..)` around
   it. Rebuilding it with `image(path)` resolves the path relative to the theme
   file, not the deck.
-- **Big numerals:** use `bottom-edge: "descender"` so the tails of 3, 4, 5, 7
+- **Big numerals:** use `bottom-edge: "descender"` so the tails of 3, 4, 5, 7,
   and 9 don't touch what's below.
 - **Touying copies `author` into the PDF metadata** and fails on blank
   content, which is why `charcoal-theme` cleans `config-info` first.
@@ -126,12 +126,12 @@ does it:
 
 1. **Typst Universe** (https://typst.app/universe), searched by what the figure
    is, not only by name.
-2. **A web search.** Many Typst packages are self-hosted on GitHub, Codeberg or
+2. **A web search.** Many Typst packages are self-hosted on GitHub, Codeberg, or
    personal sites, and are installed as `@local/<name>:<version>`.
 3. **CTAN** (https://ctan.org) for LaTeX packages, used through the README's
    LaTeX-to-SVG route.
 
-Don't rely on memory for package names, versions or APIs: confirm them on the
+Don't rely on memory for package names, versions, or APIs: confirm them on the
 package's page or README before using them. Tell the owner what you found and
 why you chose it, or why nothing fit. Draw from primitives only as a last
 resort.
