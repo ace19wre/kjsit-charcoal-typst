@@ -145,6 +145,97 @@ From `kjsit/brand.typ`, available after `#import "kjsit/lib.typ": *`:
 - Fonts: `heading-font` (Marcellus), `body-font` (Fira Sans). Both are free on
   Google Fonts; install them or Typst falls back to Libertinus Serif / Segoe UI.
 
+## Charts, diagrams and other visuals
+
+The theme styles slides, not the figures on them. Plotting and diagram
+packages from Typst Universe, such as [lilaq](https://typst.app/universe/package/lilaq),
+[gribouille](https://typst.app/universe/package/gribouille),
+[fletcher](https://typst.app/universe/package/fletcher) and
+[cetz](https://typst.app/universe/package/cetz), each have their own way of
+setting colours. A general rule in code can't restyle them all, and it shouldn't
+try: the right colours depend on what the figure shows. Pick them per figure.
+
+### Choosing colours
+
+Ask what the colour *encodes*, then use the first rule that fits:
+
+1. **A field convention exists: follow the convention.** Readers decode these
+   without a legend, and changing them causes misreadings. For example:
+   - diverging data around a midpoint (correlations, change, residuals):
+     blue–white–red
+   - elevation and terrain: green–brown–white
+   - chemistry: CPK atom colours
+   - circuits: standard wire and component colours
+   - code diffs: green for added, red for removed
+
+   The brand frames the figure (slide, title, captions); it doesn't override
+   the meaning of the data.
+2. **Ordered or continuous values** (heatmaps, densities, intensities): use an
+   established perceptual colormap, such as viridis, cividis, magma, or a
+   ColorBrewer sequential or diverging scale. These are evenly spaced to the eye
+   and safe for colour-blind readers. Don't build a ramp from brand reds:
+   it is neither, and it reads as "danger" or "error".
+3. **Unordered categories** (departments, models, groups): use `chart-colors`,
+   the brand's secondary palette, in order. The Brand Centre reserves these
+   colours for graphs and infographics.
+4. **Diagrams** (flowcharts, architecture, state machines): keep shapes and
+   lines neutral, using the slide's text and grey colours, and use Power Red
+   for the one element that matters. A diagram rarely needs a palette.
+
+Whatever you choose:
+
+- **Red means something.** In charts it reads as bad, alert or "this one".
+  `chart-colors` starts with Power Red, so in comparisons where one series
+  shouldn't look worse than the others, reorder the colours or start later
+  in the list.
+- **Don't rely on colour alone.** Red vs green fails for about 1 in 12 men.
+  Add labels, markers or line styles.
+- **Check both variants.** Make backgrounds transparent, and check that
+  text, gridlines and pale colours are readable on the Dark Gray canvas and on
+  white. Pale yellows vanish on white; dark blues vanish on Dark Gray.
+- **Stay consistent across the deck.** If a group is blue on one slide, keep
+  it blue everywhere.
+
+The colours are available after `#import "kjsit/lib.typ": *`: `chart-colors`,
+`power-red`, `vitality-red`, `cool-gray`, `dark-gray`, `paper`, and the
+individual secondary colours (`orange`, `trust-blue`, `ayurvihar-green`, ...).
+Pass them into each package's own colour options.
+
+### When there's no Typst package: LaTeX to SVG
+
+Some figures have mature LaTeX tools and no Typst equivalent (specialised
+`pgfplots` plots, `circuitikz` circuits, `chemfig` molecules, `tikz-cd`
+diagrams). Draw them in LaTeX, convert them to SVG and embed the SVG:
+
+```latex
+% figures/circuit.tex
+\documentclass[border=2pt]{standalone}
+\usepackage{circuitikz}
+\begin{document}
+\begin{circuitikz} ... \end{circuitikz}
+\end{document}
+```
+
+```bash
+latex figures/circuit.tex
+dvisvgm --no-fonts circuit.dvi -o figures/circuit.svg
+```
+
+```typst
+#image("figures/circuit.svg", width: 70%)
+```
+
+- `standalone` crops the page to the drawing, so the SVG has no margins.
+- `--no-fonts` turns text into outlines, so the SVG looks the same without the
+  LaTeX fonts installed. The figure's text will be in Computer Modern, which
+  matches the theme's maths.
+- The same colour rules apply. Define brand colours with `xcolor`
+  (`\definecolor{powerred}{HTML}{B7202E}`) when a figure uses them, and use
+  `pgfplots` colormaps (`colormap/viridis`) for continuous data.
+- Leave the background transparent, and don't hard-code black text if the
+  figure goes on the dark variant.
+- Keep the `.tex` sources next to the SVGs, so figures can be regenerated.
+
 ## Layout
 
 ```
