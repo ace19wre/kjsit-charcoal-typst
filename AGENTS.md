@@ -10,14 +10,17 @@ Charcoal is a presentation theme for K J Somaiya Institute of Technology
 variant (the default) and a light one. Colours, type, and "The Edge" graphic
 device follow the Somaiya Brand Centre
 (https://brand.somaiya.edu.in/en/design-centre). It serves two kinds of deck:
-project reviews (`demo-charcoal*.typ`) and course lectures (`demo-lecture.typ`).
+project reviews (`demo-charcoal*.typ`) and course lectures (`demo-lecture.typ`,
+with the teaching slides in `demo-teaching.typ`).
 
 ## Where things are
 
 - `kjsit/brand.typ`: brand primitives with no layout. It holds the palette, the
   fonts, `edge-bar` and `edge-tick`, the logo helpers, `brand-init` (text,
-  list, table, and code styling for both variants), `callout`, and info helpers
-  such as `is-blank`, `authors-of`, `section-index` and `slide-count`.
+  list, table, and code styling for both variants), `callout`, the figure
+  helpers `fig-colors`, `note` and `boxed` (they read the variant from the
+  `_dark` state that `brand-init` sets), and info helpers such as `is-blank`,
+  `authors-of`, `section-index` and `slide-count`.
 - `kjsit/themes/charcoal.typ`: the theme.
   - **Colours:** `_palettes` holds one entry per variant, and every colour in
     the theme comes from there via `_pal(self)`. Red Edge pieces use the brand
@@ -26,6 +29,21 @@ project reviews (`demo-charcoal*.typ`) and course lectures (`demo-lecture.typ`).
     `focus-slide`, `ending-slide`.
   - **Options:** `charcoal-theme(...)` stores them via `config-store`:
     `variant`, `show-date` and `section-numbering`.
+- `kjsit/themes/teaching.typ`: teaching slides for lectures (objectives,
+  warm-up, concept check, worked example, case, myth vs reality, activity and
+  its material, exit ticket, reading). Nothing in a lecture assumes printing:
+  activity material goes on a `materials-slide` (`whatsapp-text` reads it
+  from the same text file as an optional chat message, keeping each list
+  number as written). Content slides are built on Charcoal's `slide` and take colours
+  from `_pal(self)`; the activity and exit-ticket slides are red like
+  `focus-slide`. Reveals use Touying's callback style
+  (`self => { let (uncover, ..) = utils.methods(self); .. }`), since
+  `uncover` and friends can't be called from inside a helper function.
+- `kjsit/manual.typ`: the A4 document template (`manual`) and its helpers
+  (`at-a-glance`, `say`, `aside`, `cut-page`). Light only. It builds on
+  `brand-init`, so lists, tables and callouts match the slides. Documents
+  import it directly, `#import "kjsit/manual.typ": *`; it isn't part of
+  `lib.typ`, which is for decks.
 - `kjsit/lib.typ` and `kjsit/themes/kjsit.typ`: the import path that decks use,
   `#import "kjsit/lib.typ": *` then `#import kjsit.charcoal: *`. Keep it
   working.
@@ -49,7 +67,8 @@ Pillow is needed for the preview script. Run commands from the repository root.
   `#ED1C24`, Cool Gray, and Dark Gray. The secondary palette (`chart-colors`) is
   for charts and infographics only.
 - **Type:** Marcellus for headings, never bold; it has one weight. Fira Sans for
-  body text.
+  body text, and for the digits in headings: `heading-font` maps 0–9 to Fira Sans
+  with `covers`, because Marcellus's old-style 1 and 0 read as I and O.
 - **Logos are never redrawn or recoloured.** The only derived files are:
   - the all-white copies (`*-white.svg`): the brand's "reverse identity",
     approved on black and on Power Red
@@ -136,8 +155,43 @@ package's page or README before using them. Tell the owner what you found and
 why you chose it, or why nothing fit. Draw from primitives only as a last
 resort.
 
+## Figure colours
+
+Figures in decks take their colours from `fig-colors()` (`kjsit/brand.typ`) inside
+`context`, never from hard-coded hex values, so one figure works in both variants.
+Use `accent` for the single element that matters; primary colours first, and a
+`chart-colors-*` suite only when several equal groups must be told apart. Charts
+drop gridlines and minor ticks (README, "Readable charts on a projector").
+
 ## LaTeX figures
 
 The README's LaTeX-to-SVG recipe was tested with TinyTeX (TeX Live 2026) and
 dvisvgm 3.6. If you change it, test it again: render a circuit and a
 pgfplots colour bar, and embed both in the dark and light variants.
+
+## Course material: map the syllabus
+
+When you build lecture decks and an instructor's manual for a course with this
+theme, the manual carries a **Syllabus coverage** chapter, right after its front
+matter:
+
+- **One row per syllabus item.** Split each syllabus topic (1.1, 1.2, ...) at
+  its commas and keep the syllabus's order and wording exactly, even where it
+  is awkward ("components architecture"). Don't merge, reword or reorder items.
+- **Arrange it module, then topic, then item.** A heading per module, with its
+  CO and hours; a heading per topic, with its textbook chapters and sections;
+  then a table per topic with three columns: *Syllabus item* · *Where* (the
+  lecture and its slide titles, joined by " · ") · *How* (the teaching devices:
+  case hook, worked example, concept check, the activity by name, myth,
+  diagram).
+- **Name slides by title, never by number.** Slide numbers differ between the
+  presenting and printed PDFs. Check every title against the built decks, for
+  example by extracting each page's first line with PyMuPDF.
+- **Mark supporting rows.** Material that isn't a syllabus item but supports
+  one (a module recap, a definition the items depend on) goes in its own row,
+  in italics.
+- **Say what's missing.** State that every item is covered, or list the ones
+  that aren't and why. Check that each topic's lectures add up to the hours
+  the syllabus gives it.
+- **Keep it current.** When a slide is renamed, added or cut, update its row
+  in the same change.

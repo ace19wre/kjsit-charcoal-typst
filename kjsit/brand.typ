@@ -43,12 +43,23 @@
   dark-brown,
 )
 
+/// Series colours for each variant, in order: only colours that stand out on
+/// that canvas (WCAG contrast of at least 3:1), with red kept out of the first
+/// three so that it doesn't single out a series by accident.
+/// On Dark Gray: Vitality Red replaces Power Red, which is too dark there.
+#let chart-colors-dark = (orange, ayurvihar-green, yellow, vitality-red, light-brown)
+/// On white.
+#let chart-colors-light = (trust-blue, light-brown, ayurvihar-green, power-red, link-blue, dark-brown)
+
 // ---------------------------------------------------------------------------
 // Type
 // ---------------------------------------------------------------------------
 
 // Marcellus for headings (single weight: never bold it), Fira Sans for body.
-#let heading-font = ("Marcellus", "Libertinus Serif")
+// Marcellus has only old-style figures, and its 1 and 0 look like I and O, so
+// "L11" reads "LII". Digits come from Fira Sans (lining figures); the letters
+// stay Marcellus.
+#let heading-font = ((name: "Fira Sans", covers: regex("[0-9]")), "Marcellus", "Libertinus Serif")
 #let body-font = ("Fira Sans", "Segoe UI", "Libertinus Serif")
 #let mono-font = ("DejaVu Sans Mono",)
 
@@ -333,4 +344,38 @@
       text(fill: ink, size: .92em, body)
     },
   )
+}
+
+// ---- Figures -----------------------------------------------------------------
+// Colours for your own figures (charts, diagrams, tables), read from the
+// variant: neutral ink for shapes and text, one red for the element that
+// matters. Call it inside `context`:
+//
+//   #let fig = context {
+//     let c = fig-colors()
+//     rect(stroke: .8pt + c.line, fill: c.fill)[#text(fill: c.accent)[this one]]
+//   }
+//
+// Keys: `ink` (text and main marks), `soft` (secondary marks, axes, notes),
+// `accent` (the one that matters), `line` (hairlines), `fill` (a faint panel).
+#let fig-colors() = {
+  let dark = _dark.get()
+  (
+    ink: if dark { paper } else { dark-gray },
+    soft: if dark { paper.darken(28%) } else { cool-gray },
+    accent: if dark { vitality-red } else { power-red },
+    line: if dark { paper.transparentize(55%) } else { dark-gray.transparentize(45%) },
+    fill: if dark { paper.transparentize(93%) } else { gray-tint.lighten(30%) },
+  )
+}
+
+/// A source line or aside under a figure, smaller and quieter than the body:
+/// `#note[Vercellis (2009), §12.2.]`
+#let note(body) = context block(above: 10pt, text(size: .82em, fill: fig-colors().soft, body))
+
+/// A hairline box for a key sentence beside a figure; `accent: true` draws it
+/// in red, for the one point to take away.
+#let boxed(body, accent: false) = context {
+  let c = fig-colors()
+  block(width: 100%, inset: 12pt, stroke: if accent { 1.5pt + c.accent } else { .8pt + c.line }, body)
 }

@@ -28,8 +28,10 @@ The title, agenda and end slides take their layout from
 and the progress line from Touying's University theme.
 
 Previews: `previews/charcoal.pdf` and `previews/charcoal-light.pdf` (a project
-review), `previews/lecture.pdf` (a course lecture), and a `previews/sheet-*.png`
-for each (all slides on one sheet).
+review), `previews/lecture.pdf` (a course lecture), `previews/teaching.pdf`
+(the teaching slides), `previews/manual.pdf` (an A4 manual), and a
+`previews/sheet-*.png` for each (all slides or pages on one
+sheet).
 
 ## Quick start
 
@@ -135,6 +137,43 @@ the course context, and each disappears when missing or blank:
 
 See `demo-lecture.typ` for a full example.
 
+### Teaching slides
+
+`kjsit.teaching` adds a slide for each recurring moment of a lecture, so
+students can tell at a glance what is being asked of them:
+
+```typst
+#import "kjsit/lib.typ": *
+#import kjsit.charcoal: *
+#import kjsit.teaching: *
+
+#show: charcoal-theme.with(config-info(case: [Kettle & Kulhad], ..))
+```
+
+| Slide | What it holds |
+|---|---|
+| `objectives-slide(outcome: [CO1], ..items)` | "You will be able to:" and numbered objectives, tagged with the course outcome |
+| `warm-up-slide(..(question, answer))` | Retrieval questions; the answers appear on the next click |
+| `check-slide(question, options: (..), answer: 1, why: [..])` | A vote-discuss-vote question; the next click marks the answer and shows why |
+| `worked-slide(intro: [..], aside: [..], ..steps)` | Steps that appear one per click, with an optional figure beside them |
+| `case-slide(scene, facts: ((figure, label), ..))` | A beat of the running case, named from `config-info(case: ..)` |
+| `myth-slide(myth, reality)` | A common belief; the correction on the next click |
+| `activity-slide(mode: [Pairs], time: [6 min], task, produce)` | A full red "Your turn" slide: the task, who works with whom, what they'll have by the end |
+| `materials-slide(body)` | The activity's material, straight after the red slide, so a shared deck is complete; text shrinks to fit |
+| `exit-slide(question, muddy: [..], marks: 2)` | A full red exit ticket: the muddiest point and one exam-style question |
+| `reading-slide(..(source, where, what))` | What to read before the next lecture: book, sections and pages |
+
+`whatsapp-text(read("message.txt"))` turns a chat message into slide content:
+`*bold*` and `_italic_` carry over and "1." lines become a numbered list, so the
+message file is the single source if the material is also sent to a chat group.
+
+Content slides keep the usual frame and carry a red tab naming their kind.
+The activity and exit-ticket slides are red in both variants, like
+`focus-slide`, and like it they don't count towards the slide numbers.
+Reveals collapse to their final state with `config-common(handout: true)`,
+which is what a printout wants. The `case` name is optional; when it's blank
+the case tab shows only "CASE". See `demo-teaching.typ`.
+
 ### Section names on content slides
 
 The top-right corner of a content slide shows where you are:
@@ -157,6 +196,66 @@ slide title.
 #show: charcoal-theme.with(aspect-ratio: "4-3", config-info(..))
 #show: charcoal-theme.with(config-common(handout: true), config-info(..))  // one page per slide, for printing
 ```
+
+### One source, three PDFs
+
+A course usually needs a deck to project (dark, every reveal on its own page), a
+softcopy to submit or share (dark, one page per slide) and a printout (light, one
+page per slide). Read both switches from the command line, so one file gives all
+three:
+
+```typst
+#let variant = sys.inputs.at("variant", default: "dark")
+#let handout = sys.inputs.at("handout", default: "false") == "true"
+
+#show: charcoal-theme.with(variant: variant, config-common(handout: handout), config-info(..))
+```
+
+```bash
+typst compile deck.typ deck-present.pdf
+typst compile deck.typ deck-softcopy.pdf --input handout=true
+typst compile deck.typ deck-print.pdf --input handout=true --input variant=light
+```
+
+Pass every logo slot in `config-info` (see "Logos") so the light build picks up
+the right artwork. For a course, keep one file per module that `#include`s one
+file per lecture, plus a small shared file with the imports, `config-info` and
+the two switches.
+
+## Manuals and handouts (A4)
+
+`kjsit/manual.typ` sets A4 documents in the same brand: instructor's manuals, lab
+handouts, course notes. It is light only, since these get printed.
+
+```typst
+#import "kjsit/manual.typ": *
+
+#show: manual.with(
+  eyebrow: [B.Tech. · Final Year · Sem VII · AIDLC7041],
+  title: [Business Intelligence],
+  subtitle: [Instructor's manual],
+  author: "Name",
+  designation: [Student],
+  institution: [K. J. Somaiya Institute of Technology, Sion, Mumbai-22],
+  logo: image("assets/kjsit-print.svg"),
+  trust-logo: image("assets/Trust.svg"),
+)
+```
+
+The template adds a cover with the identity top-left, a running header and the
+Edge in the footer. Each `=` heading starts a new page under an Edge bar, and each
+`==` heading gets the red tick. Every cover field is optional, and a blank one
+disappears together with its "·". Pass logos as `image(..)` from the document, so
+their paths resolve next to it.
+
+| Helper | What it is for |
+|---|---|
+| `at-a-glance((key, value), ..)` | Key-value rows with red keys, e.g. a lecture's syllabus, outcome and sources |
+| `say[..]` | A line to read out close to word for word, in italics with a rule |
+| `aside(title: [..])[..]` | A boxed note, using `callout` |
+| `cut-page(name, title, cards, rows: 4)` | A full page of cut-out cards or slips, two across, with dashed cut lines |
+
+See `demo-manual.typ`; its preview is `previews/manual.pdf`.
 
 ## Logos
 
@@ -194,14 +293,86 @@ of the end slide, always on a solid colour.
 From `kjsit/brand.typ`, available after `#import "kjsit/lib.typ": *`:
 
 - Colours: `power-red`, `vitality-red`, `cool-gray`, `dark-gray`, plus tints
-  `red-tint`, `gray-tint`.
-- `chart-colors`: the secondary palette in order. The brand allows it **only**
-  for graphs and infographics.
+  `red-tint`, `gray-tint` (see "Colours" below).
+- `chart-colors-dark`, `chart-colors-light`: series colours for each variant;
+  `chart-colors`: the full secondary palette in order. The brand allows these
+  **only** for graphs and infographics (see "Colours" below).
 - `callout(title: [Note])[..]`: a boxed note.
+- `fig-colors()`, `note[..]` and `boxed[..]`: colours and small pieces for your
+  own figures, matched to the variant (see "Figure colours from the theme" below).
 - `edge-bar(length: 40%, thickness: 6pt, tip: 20%)` and `edge-tick()`: The Edge
   pieces, for your own layouts.
 - Fonts: `heading-font` (Marcellus), `body-font` (Fira Sans). Both are free on
   Google Fonts; install them or Typst falls back to Libertinus Serif / Segoe UI.
+  `heading-font` takes its digits from Fira Sans: Marcellus has only old-style
+  figures, whose 1 and 0 look like I and O ("L11" reads "LII").
+
+### Colours
+
+**Primary colours.** These carry the brand on every slide.
+
+| Colour | In code | Hex | Role in the theme |
+|---|---|---|---|
+| Power Red | `power-red` | `#B7202E` | The Edge; the accent in the light variant; the end slide's band |
+| Vitality Red | `vitality-red` | `#ED1C24` | The Edge's bright tip; the accent in the dark variant |
+| Cool Gray | `cool-gray` | `#58595B` | Secondary text and lines in the light variant |
+| Dark Gray | `dark-gray` | `#231F20` | The dark canvas; body text in the light variant |
+
+Two tints are derived from them for light fills: `red-tint` (Power Red, 92% lighter)
+and `gray-tint` (Cool Gray, 90% lighter).
+
+**Secondary colours.** The brand allows these only for plots, charts, infographics and
+similar visuals, never for slide chrome, text or backgrounds, and only when a visual
+doesn't read clearly in the primary colours (see "Choosing colours" below). `chart-colors` holds them
+in this order for chart series, starting with Power Red:
+
+| # | Colour | In code | Hex | Contrast on Dark Gray | Contrast on white |
+|---|---|---|---|---|---|
+| 1 | Power Red | `power-red` | `#B7202E` | 2.5 | 6.4 |
+| 2 | Trust Blue | `trust-blue` | `#004A9C` | 1.9 | 8.5 |
+| 3 | Orange | `orange` | `#F58220` | 6.3 | 2.6 |
+| 4 | Ayurvihar Green | `ayurvihar-green` | `#00973D` | 4.3 | 3.8 |
+| 5 | Yellow | `yellow` | `#FFCB05` | 10.7 | 1.5 |
+| 6 | Light Brown | `light-brown` | `#A25723` | 3.0 | 5.4 |
+| 7 | Link Blue | `link-blue` | `#006699` | 2.6 | 6.2 |
+| 8 | Dark Brown | `dark-brown` | `#603312` | 1.5 | 10.6 |
+
+Contrast is the WCAG ratio against each canvas; graphical marks need about 3 to stand
+out. No single order suits both variants, so each variant has its own suite: only the
+colours that pass on its canvas, with red kept out of the first three so that it
+doesn't single out a series by accident.
+
+**Dark variant: `chart-colors-dark`** (on Dark Gray)
+
+| # | Colour | Hex | Contrast |
+|---|---|---|---|
+| 1 | Orange | `#F58220` | 6.3 |
+| 2 | Ayurvihar Green | `#00973D` | 4.3 |
+| 3 | Yellow | `#FFCB05` | 10.7 |
+| 4 | Vitality Red | `#ED1C24` | 3.7 |
+| 5 | Light Brown | `#A25723` | 3.0 |
+
+Vitality Red, a primary colour, stands in for Power Red, which is too dark here
+(2.5). Trust Blue, Link Blue and Dark Brown are left out: they nearly vanish on Dark
+Gray.
+
+**Light variant: `chart-colors-light`** (on white)
+
+| # | Colour | Hex | Contrast |
+|---|---|---|---|
+| 1 | Trust Blue | `#004A9C` | 8.5 |
+| 2 | Light Brown | `#A25723` | 5.4 |
+| 3 | Ayurvihar Green | `#00973D` | 3.8 |
+| 4 | Power Red | `#B7202E` | 6.4 |
+| 5 | Link Blue | `#006699` | 6.2 |
+| 6 | Dark Brown | `#603312` | 10.6 |
+
+Yellow and Orange are left out: they wash out on white.
+
+Use the suite that matches the deck's variant. Beyond five series on dark or six on
+white, label the series directly or split the chart; more colours won't stay
+distinguishable. `chart-colors` keeps the full secondary palette in its original order,
+for when a figure must use the same colour for a group in both variants.
 
 ## Charts, diagrams and other visuals
 
@@ -259,19 +430,26 @@ Ask what the colour *encodes*, then use the first rule that fits:
    ColorBrewer sequential or diverging scale. These are evenly spaced to the eye
    and safe for colour-blind readers. Don't build a ramp from brand reds:
    it is neither, and it reads as "danger" or "error".
-3. **Unordered categories** (departments, models, groups): use `chart-colors`,
-   the brand's secondary palette, in order. The Brand Centre reserves these
-   colours for graphs and infographics.
+3. **Unordered categories** (departments, models, groups): first try the
+   primary colours: the canvas's text colour and grey for the series, and the
+   variant's red for the one that matters. Only if the chart needs more
+   distinct groups than that, use the suite for the deck's variant,
+   `chart-colors-dark` or `chart-colors-light`, in order (see "Colours" above).
+   The Brand Centre reserves the secondary colours for graphs and infographics.
 4. **Diagrams** (flowcharts, architecture, state machines): keep shapes and
    lines neutral, using the slide's text and grey colours, and use Power Red
    for the one element that matters. A diagram rarely needs a palette.
 
 Whatever you choose:
 
+- **Primary colours first.** If a chart reads clearly in the primary colours
+  (text colour, grey and one red), don't add secondary colours. One series with
+  one highlight never needs them; reach for a suite only when several groups
+  must be told apart and matter equally.
 - **Red means something.** In charts it reads as bad, alert or "this one".
-  `chart-colors` starts with Power Red, so in comparisons where one series
-  shouldn't look worse than the others, reorder the colours or start later
-  in the list.
+  Both variant suites keep red fourth for that reason; `chart-colors` starts
+  with Power Red, so if you use it for comparisons where no series should look
+  worse, start later in the list.
 - **Don't rely on colour alone.** Red vs green fails for about 1 in 12 men.
   Add labels, markers or line styles.
 - **Check both variants.** Make backgrounds transparent, and check that
@@ -280,10 +458,64 @@ Whatever you choose:
 - **Stay consistent across the deck.** If a group is blue on one slide, keep
   it blue everywhere.
 
-The colours are available after `#import "kjsit/lib.typ": *`: `chart-colors`,
-`power-red`, `vitality-red`, `cool-gray`, `dark-gray`, `paper`, and the
+The colours are available after `#import "kjsit/lib.typ": *`: `chart-colors-dark`,
+`chart-colors-light`, `chart-colors`, `power-red`, `vitality-red`, `cool-gray`, `dark-gray`, `paper`, and the
 individual secondary colours (`orange`, `trust-blue`, `ayurvihar-green`, ...).
 Pass them into each package's own colour options.
+
+### Figure colours from the theme
+
+`fig-colors()` returns the colours a figure needs for the deck's variant, so one
+figure works in dark and light. Call it inside `context`:
+
+```typst
+#let fig-flow = context {
+  let c = fig-colors()
+  diagram(
+    node-stroke: .8pt + c.line,
+    edge-stroke: 1pt + c.soft,
+    node((0, 0), [Tills]),
+    node((1, 0), [*Warehouse*], stroke: 1.5pt + c.accent),
+    edge((0, 0), (1, 0), "-|>"),
+  )
+}
+```
+
+| Key | Dark | Light | Use it for |
+|---|---|---|---|
+| `ink` | white | Dark Gray | Text and the main marks |
+| `soft` | light grey | Cool Gray | Axes, secondary marks, notes |
+| `accent` | Vitality Red | Power Red | The one element that matters |
+| `line` | faint white | faint Dark Gray | Hairlines and box outlines |
+| `fill` | faint white | pale grey | A quiet panel behind something |
+
+Two small helpers use them:
+
+- `note[..]`: a source line or aside under a figure, smaller and in `soft`.
+- `boxed[..]`, `boxed(accent: true)[..]`: a hairline box for a key sentence
+  beside a figure; the red one is for the single point to take away.
+
+### Readable charts on a projector
+
+Gridlines in the dark variant are as bright as the data, and minor ticks blur
+into dotted edges at slide size. For lilaq charts, turn both off once per deck;
+a chart that needs a grid can still pass its own `grid:`:
+
+```typst
+#import "@preview/lilaq:0.6.0" as lq
+
+#let chart-readability(body) = {
+  show: lq.set-grid(stroke: none, stroke-sub: none)
+  show: lq.set-tick(shorten-sub: 100%)
+  body
+}
+#show: chart-readability
+```
+
+Also draw the frame only on two sides, and let the slide show through:
+`show: lq.set-diagram(fill: none, xaxis: (mirror: false), yaxis: (mirror: false))`.
+Fix contrast, clutter and labels before polish, and keep tick numbers in the
+maths font.
 
 ### When there's no Typst package: LaTeX to SVG
 
@@ -349,13 +581,17 @@ Keep the `.tex` sources next to the SVGs, so figures can be regenerated.
 kjsit/
   lib.typ                  entry point: re-exports Touying, brand.typ and the theme
   brand.typ                palette, fonts, Edge pieces, shared styling and helpers
+  manual.typ               A4 documents: manuals, handouts, notes
   themes/kjsit.typ         theme index, imported as `kjsit.charcoal`
   themes/charcoal.typ      the theme
+  themes/teaching.typ      teaching slides for lectures, imported as `kjsit.teaching`
 assets/                    official logos, plus their white and faint copies
 demo-charcoal.typ          project-review demo, dark
 demo-charcoal-light.typ    project-review demo, light
 demo-content.typ           slides shared by the two project-review demos
 demo-lecture.typ           lecture demo
+demo-manual.typ            A4 manual demo
+demo-teaching.typ          teaching slides demo
 previews/                  rendered demos: one PDF and one contact sheet each
 tools/build-previews.py    rebuilds previews/
 AGENTS.md                  notes for AI coding agents working on the theme

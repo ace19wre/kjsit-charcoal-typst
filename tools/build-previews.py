@@ -19,6 +19,8 @@ DECKS = {
     "charcoal": ("demo-charcoal.typ", ["demo-content.typ"]),
     "charcoal-light": ("demo-charcoal-light.typ", ["demo-content.typ"]),
     "lecture": ("demo-lecture.typ", []),
+    "teaching": ("demo-teaching.typ", []),
+    "manual": ("demo-manual.typ", []),
 }
 
 
