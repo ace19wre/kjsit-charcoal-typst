@@ -1,13 +1,14 @@
 # AGENTS.md
 
 Notes for AI coding agents working on this repository. Read `README.md` first
-for what the theme does and how decks use it.
+for what each template does and how documents use it.
 
 ## What this is
 
-Charcoal is a presentation theme for K J Somaiya Institute of Technology
-(KJSIT). It is built on Touying 0.8.0, needs Typst 0.15+, and comes in a dark
-variant (the default) and a light one. Colours, type, and "The Edge" graphic
+Typst templates for K J Somaiya Institute of Technology (KJSIT), all needing
+Typst 0.15+: the Charcoal slide theme with its teaching slides, an A4 manual, a
+red-or-blue report and a question paper. Charcoal is built on Touying 0.8.0
+and comes in a dark variant (the default) and a light one. Colours, type, and "The Edge" graphic
 device follow the Somaiya Brand Centre
 (https://brand.somaiya.edu.in/en/design-centre). It serves two kinds of deck:
 project reviews (`demo-charcoal*.typ`) and course lectures (`demo-lecture.typ`,
@@ -44,6 +45,16 @@ with the teaching slides in `demo-teaching.typ`).
   `brand-init`, so lists, tables and callouts match the slides. Documents
   import it directly, `#import "kjsit/manual.typ": *`; it isn't part of
   `lib.typ`, which is for decks.
+- `kjsit/report.typ`: the A4 report (`report`), red or blue via `variant`
+  (`_report-variants` holds each colour and its tinted seal). Adapted from
+  bean-upm 0.1.0 (MIT); keep its licence notice at the top of the file. It uses
+  only `power-red`, `deep-blue` and `is-blank` from `brand.typ`, and keeps
+  Libertinus Serif as its text face.
+- `kjsit/question-paper.typ`: the college-format question paper
+  (`question-paper`, `section`, `q`). `section` and `q` only record the paper
+  in a state; the template hides the body and lays out the tables from that
+  state, stacked with no gaps. Times New Roman with Libertinus Serif as the
+  fallback, since Times can't be shipped.
 - `kjsit/lib.typ` and `kjsit/themes/kjsit.typ`: the import path that decks use,
   `#import "kjsit/lib.typ": *` then `#import kjsit.charcoal: *`. Keep it
   working.
@@ -74,6 +85,8 @@ Pillow is needed for the preview script. Run commands from the repository root.
     approved on black and on Power Red
   - the faint seals (`favicon-ghost*.svg`): a deliberate choice by the owner;
     the README flags that they need approval
+  - the tinted seals (`seal-tint-red.svg`, `seal-tint-blue.svg`): the report's
+    cover watermarks, made by the owner; the README flags them too
 - **The pill** in the Brand Centre's Edge examples marks where the institute
   logo goes. Put the logo there; never draw the pill.
 - **Placement:** the identity goes top-left on the title slide, on a solid
@@ -81,7 +94,9 @@ Pillow is needed for the preview script. Run commands from the repository root.
 
 ## How changes are made here
 
-The owner reviews designs visually and decides between options. Follow this
+The owner reviews designs visually and decides between options. For the
+report and question paper, the demos and previews play the part of the
+slide demos below. Follow this
 workflow:
 
 1. **Mock up first.** For any visual change, build options in a scratch copy

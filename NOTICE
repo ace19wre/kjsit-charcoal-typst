@@ -1,0 +1,26 @@
+KJSIT Typst templates: the Charcoal slide theme, teaching slides, A4 manual,
+report and question paper
+Copyright 2026 Arpit Balmiki, K. J. Somaiya Institute of Technology (KJSIT)
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party material
+--------------------
+- kjsit/report.typ is adapted from bean-upm 0.1.0, the Universidad Politécnica
+  de Madrid report template by Tikitikitikidesuka, released under the MIT
+  License. Its copyright and permission notice are kept at the top of that file.
+- The title, agenda and end slides follow the layout of touying-au-community,
+  and the progress line Touying's University theme. Both are MIT-licensed.
+- Touying 0.8.0 (@preview/touying, MIT) is downloaded by Typst at build time,
+  not copied into this repository.
+
+Fonts (Marcellus, Fira Sans, Libertinus Serif, New Computer Modern Math,
+DejaVu Sans Mono, and Times New Roman for the question paper) are not included;
+install them separately.
+
+assets/cc-by-nc-sa.svg is the Creative Commons licence badge, used to mark a
+report's licence as Creative Commons asks.
+
+The KJSIT and Somaiya names, logos, seals and brand graphics in assets/ and
+kjsit/ belong to K. J. Somaiya Institute of Technology and Somaiya Vidyavihar.
+The Apache licence does not grant any right to use them.

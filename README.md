@@ -1,9 +1,28 @@
-# KJSIT Touying theme: Charcoal
+# KJSIT Typst templates
 
-A presentation theme for K J Somaiya Institute of Technology, built on
-[Touying 0.8.0](https://typst.app/universe/package/touying/) (needs Typst 0.15+).
-Colours, type and the Edge graphic device follow the
+Typst templates for K J Somaiya Institute of Technology (KJSIT). All need Typst
+0.15+. Colours, type and the Edge graphic device follow the
 [Somaiya Brand Centre](https://brand.somaiya.edu.in/en/design-centre).
+
+| Template | File | For | Preview |
+|---|---|---|---|
+| **Charcoal** slide theme, dark and light | `kjsit/lib.typ` | Project reviews and lectures (Touying) | `previews/charcoal.pdf`, `charcoal-light.pdf`, `lecture.pdf` |
+| Teaching slides | `kjsit/themes/teaching.typ` | Objectives, warm-ups, concept checks, activities, exit tickets | `previews/teaching.pdf` |
+| A4 manual | `kjsit/manual.typ` | Instructor's manuals, lab handouts, course notes | `previews/manual.pdf` |
+| Report, red or blue | `kjsit/report.typ` | Mini-project reports, case studies, project write-ups | `previews/report.pdf`, `report-blue.pdf` |
+| Question paper | `kjsit/question-paper.typ` | Term tests and end-semester papers in the college's format | `previews/question-paper.pdf` |
+
+Copy the `kjsit/` and `assets/` folders next to your `.typ` file and import the
+one you need. The sections below take each in turn, starting with the slide
+theme.
+
+This repository was called `kjsit-charcoal-typst` while it held only the slide
+theme; GitHub redirects the old address.
+
+## Charcoal, the slide theme
+
+A presentation theme built on
+[Touying 0.8.0](https://typst.app/universe/package/touying/).
 
 Charcoal comes in two variants that share every layout:
 
@@ -29,8 +48,7 @@ and the progress line from Touying's University theme.
 
 Previews: `previews/charcoal.pdf` and `previews/charcoal-light.pdf` (a project
 review), `previews/lecture.pdf` (a course lecture), `previews/teaching.pdf`
-(the teaching slides), `previews/manual.pdf` (an A4 manual), and a
-`previews/sheet-*.png` for each (all slides or pages on one
+(the teaching slides), and a `previews/sheet-*.png` for each (all slides on one
 sheet).
 
 ## Quick start
@@ -257,6 +275,97 @@ their paths resolve next to it.
 
 See `demo-manual.typ`; its preview is `previews/manual.pdf`.
 
+## Reports, red or blue (A4)
+
+`kjsit/report.typ` sets project reports and case studies with a colour bar and
+the Somaiya seal on the cover. It comes in two colours: **red** (Power Red, the
+default) and **blue** (the brand's deep blue).
+
+```typst
+#import "kjsit/report.typ": *
+
+#show: report.with(
+  title: [Plant Disease Detection from Leaf Images],
+  author: "Student One",                 // or an array of names
+  supervisor: "Prof. A. B. Name",        // left out when blank
+  date: datetime.today(),
+  report-type: [Machine Learning · Mini Project Report],
+  repository: "https://github.com/..",   // optional link to the code
+  abstract: [..], keywords: [..],        // optional, as is acknowledgements
+  variant: "blue",                       // "red" (default) or "blue"
+)
+
+= Introduction
+...
+#bibliography("references.bib")          // optional; styled by the template
+```
+
+The template makes:
+
+- a front cover: the colour bar, the seal as a tinted watermark, four heading
+  lines (university, institute, report type, degree), the title, and who wrote
+  and supervised it;
+- a details page with the institute's address, the code link and the licence
+  (CC BY-NC-SA 4.0 by default; pass `license: (name: .., link: .., logo: ..)`
+  for another, or `none`);
+- the optional acknowledgements and abstract, the contents, and lists of figures
+  and tables when the report has any;
+- numbered chapters, each starting a page under a large title, with a running
+  header in the report's colour;
+- a back cover in the report's colour over black, with the white logo.
+
+Other options: `color` (any accent instead of red or blue), `logo` and
+`watermark` (your own; `watermark: none` drops it), `university`, `institute`,
+`degree`, `address`, `location`, `outline-depth`, `list-of-figures` /
+`list-of-tables` (`auto`, `true` or `false`) and `bibliography-style` (IEEE by
+default). The body text is Typst's Libertinus Serif, so it builds anywhere.
+
+See `demo-report.typ` (red) and `demo-report-blue.typ` (blue), which share
+`demo-report-content.typ`; their previews are `previews/report.pdf` and
+`previews/report-blue.pdf`.
+
+The report is adapted from [bean-upm](https://typst.app/universe/package/bean-upm)
+0.1.0, the Universidad Politécnica de Madrid report template by
+Tikitikitikidesuka, released under the MIT License. The licence notice is at
+the top of `kjsit/report.typ`.
+
+## Question papers
+
+`kjsit/question-paper.typ` sets a question paper in the college's format: the
+institute heading and an exam-details box on every page, the instructions, and
+one table per question with its sub-questions, marks, course outcome (CO) and
+Bloom's taxonomy level (BT).
+
+```typst
+#import "kjsit/question-paper.typ": *
+
+#show: question-paper.with(
+  academic-year: "2025-26", exam-session: "May - June",
+  year: "T.Y.", semester: "VI", scheme: "III", exam-type: "Regular",
+  course-code: "AIC601", course-name: [Artificial Neural Network],
+  date: "18/05/2026", duration: "2.5 Hours", max-marks: 60,
+  instructions: ("All questions are compulsory.", "Assume suitable data, if necessary."),
+)
+
+#section(number: 1, total: 3, attempt: 2, max: 10)
+#q(co: "CO2", bt: "U")[Why is learning important in an ANN?]
+#q(co: "CO3", bt: "U")[State the testing algorithm for the perceptron.]
+#q(co: "CO4", bt: "U")[Explain the topologies used in a self-organising map.]
+
+#section(number: 2, total: 3, attempt: 2, max: 10, break-before: true)
+...
+```
+
+`section` starts the next question: "Solve any `attempt` questions out of
+`total`", worth `max` marks in all, split evenly. `break-before: true` moves the
+whole question to a new page. `q` adds a sub-question (a), b), ...) to the last
+section; it can hold maths, tables, figures or code. The institute name and
+affiliation default to KJSIT's. The paper is set in Times New Roman, as the
+college's papers are; where that font isn't installed, Typst's built-in
+Libertinus Serif takes over.
+
+See `demo-question-paper.typ`; its preview is `previews/question-paper.pdf`.
+
 ## Logos
 
 The official artwork is in `assets/`. The theme only places it; it never
@@ -287,6 +396,12 @@ effects, so get them approved before using them in an official deck. Leave
 
 The identity sits top-left on the title slide and centred on the solid red half
 of the end slide, always on a solid colour.
+
+The report uses three more files. `seal-tint-red.svg` and `seal-tint-blue.svg`
+are the seal in one pale tint each (`#e38686` and `#b7dadd`), the watermark
+behind the report's title. Like the faint seals, they alter the logo, so get
+them approved before using them in an official document. `cc-by-nc-sa.svg` is
+the Creative Commons licence badge.
 
 ## Brand components
 
@@ -582,6 +697,8 @@ kjsit/
   lib.typ                  entry point: re-exports Touying, brand.typ and the theme
   brand.typ                palette, fonts, Edge pieces, shared styling and helpers
   manual.typ               A4 documents: manuals, handouts, notes
+  report.typ               A4 reports, red or blue
+  question-paper.typ       question papers in the college's format
   themes/kjsit.typ         theme index, imported as `kjsit.charcoal`
   themes/charcoal.typ      the theme
   themes/teaching.typ      teaching slides for lectures, imported as `kjsit.teaching`
@@ -592,9 +709,15 @@ demo-content.typ           slides shared by the two project-review demos
 demo-lecture.typ           lecture demo
 demo-manual.typ            A4 manual demo
 demo-teaching.typ          teaching slides demo
+demo-report.typ            report demo, red
+demo-report-blue.typ       report demo, blue
+demo-report-content.typ    chapters shared by the two report demos
+demo-report.bib            the report demos' references
+demo-question-paper.typ    question-paper demo
 previews/                  rendered demos: one PDF and one contact sheet each
 tools/build-previews.py    rebuilds previews/
-AGENTS.md                  notes for AI coding agents working on the theme
+AGENTS.md                  notes for AI coding agents working on the templates
+LICENSE, NOTICE            Apache 2.0, and what it does not cover
 ```
 
 The demos sit at the top level because Typst only reads files under the
@@ -602,7 +725,7 @@ compiled file's folder unless you pass `--root`.
 
 ### Rebuilding the previews
 
-After changing the theme or a demo, run:
+After changing a template or a demo, run:
 
 ```bash
 python tools/build-previews.py
@@ -611,3 +734,9 @@ python tools/build-previews.py
 It needs the `typst` CLI (0.15+) and Pillow (`pip install pillow`). Rebuilding
 unchanged sources gives byte-identical files, so `git status` shows exactly
 which previews a change affected.
+
+## Licence
+
+Apache License 2.0: see [`LICENSE`](LICENSE). [`NOTICE`](NOTICE) credits the
+report's origin (bean-upm, MIT) and the slide layouts it follows, and notes that
+the fonts and the institute's logos are not covered by this licence.

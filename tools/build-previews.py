@@ -1,4 +1,4 @@
-"""Rebuild previews/ from the demo decks: one PDF and one contact sheet each.
+"""Rebuild previews/ from the demos: one PDF and one contact sheet each.
 
 Needs the `typst` CLI (0.15+) on PATH and Pillow (`pip install pillow`).
 Run from anywhere: `python tools/build-previews.py`.
@@ -21,6 +21,9 @@ DECKS = {
     "lecture": ("demo-lecture.typ", []),
     "teaching": ("demo-teaching.typ", []),
     "manual": ("demo-manual.typ", []),
+    "report": ("demo-report.typ", ["demo-report-content.typ", "demo-report.bib"]),
+    "report-blue": ("demo-report-blue.typ", ["demo-report-content.typ", "demo-report.bib"]),
+    "question-paper": ("demo-question-paper.typ", []),
 }
 
 
